@@ -42,7 +42,7 @@ def main():
                 page.click(f'#i-{n} .open'); page.wait_for_timeout(200)
                 png = os.path.join(tmp, f'{pid}-{n}.png'); page.screenshot(path=png)
                 add(png, f"{site['titles'][pid]} - {name}")
-                page.keyboard.press('Escape')
+                page.keyboard.press('Escape'); page.mouse.move(0, 0)   # off the item, so it isn't still spotlighted on the next page
         browser.close()
         now = datetime.datetime.now().replace(microsecond=0)
         cp = prs.core_properties

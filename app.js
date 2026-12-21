@@ -4,7 +4,7 @@
   const NS = 'http://www.w3.org/2000/svg', SHOT_W = 1440, SHOT_H = 2825, R = 42;   // callout radius at 1440px, as on the sheets
   const $ = id => document.getElementById(id);
   const svg = $('svg'), panel = $('panel'), drawer = $('drawer'), backdrop = $('backdrop'), menuBtn = $('menu-btn'), search = $('search'), list = $('list');
-  const tapsBtn = $('taps-btn'), ver = $('ver'), overlay = $('overlay');
+  const greyBtn = $('grey-btn'), ver = $('ver'), overlay = $('overlay');
   const params = new URLSearchParams(location.search);
   if (params.has('slide')) document.body.classList.add('slide');
   if (params.has('outline')) svg.classList.add('outline');
@@ -29,6 +29,7 @@
     return s('polygon', { points: sh.p.map(p => p.join(',')).join(' '), class: cls });
   }
   function badge(t) { return el('span', { class: 'badge' }, t); }
+  function opens(it) { return !!(it.to || it.overlay); }   // opens a page or an info box: its number is cyan
   function dest(it) { return it.back ? page.parent : it.to; }   // the page an item opens, if any
   function trail(pid) { const t = []; for (let p = pid; p; p = PAGES[p].parent) t.unshift(p); return t; }
   function plain(html) { const d = document.createElement('div'); d.innerHTML = html || ''; return d.textContent; }
@@ -68,13 +69,13 @@
     const [x0, y0, x1, y1] = view();
     svg.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
     svg.setAttribute('aria-label', page.title + ' screenshot');
-    // m-lit: everything dark except the lit shapes. m-spot: every lit shape but the spotlighted item's, to darken them while one is spotlighted
+    // m-lit: everything dark except the lit shapes. m-spot: everything but the spotlighted item's, to darken them while one is spotlighted
     const defs = s('defs'), all = s('mask', { id: 'm-lit' }), spot = s('mask', { id: 'm-spot' });
     all.append(s('rect', { x: 0, y: 0, width: SHOT_W, height: SHOT_H, fill: '#fff' }));
-    const dims = page.dim !== false;   // dim: false leaves the screen undimmed; a spotlighted item still darkens everything else
-    if (!dims) spot.append(s('rect', { x: 0, y: 0, width: SHOT_W, height: SHOT_H, fill: '#fff' }));
+    // fully lit unless "Show only interactable elements" is on (svg.grey); a spotlighted item always darkens everything else
+    spot.append(s('rect', { x: 0, y: 0, width: SHOT_W, height: SHOT_H, fill: '#fff', class: 'spot-all' }));   // off while grey, so the background isn't darkened twice
     const fill = (sh, c) => { const k = shape(sh, ''); k.setAttribute('fill', c); return k; };
-    const bar = [{ r: [0, TABBAR.top, SHOT_W, SHOT_H, 0] }, ...TABBAR.badges];   // the tab bar is always lit
+    const bar = [{ r: [0, TABBAR.top, SHOT_W, SHOT_H, 0] }, ...TABBAR.badges, ...((page.view ? PAGES[page.parent] : page).tabbadges || [])];   // the tab bar is always lit
     for (const sh of [...(page.lit || []), ...bar]) { all.append(fill(sh, '#000')); spot.append(fill(sh, '#fff')); }   // a spotlighted item dims these too
     for (const t of page.taps || []) { all.append(fill(t.shape, '#000')); spot.append(fill(t.shape, '#fff')); }   // unnumbered buttons are lit too
     for (const it of page.items) for (const sh of it.lit) { all.append(fill(sh, '#000')); spot.append(fill(sh, '#fff')); }
@@ -83,7 +84,7 @@
     }
     defs.append(all, spot); svg.append(defs);
     svg.append(s('image', { href: page.shot, x: 0, y: 0, width: SHOT_W, height: SHOT_H }));
-    if (dims) svg.append(s('rect', { x: 0, y: 0, width: SHOT_W, height: SHOT_H, class: 'dim', mask: 'url(#m-lit)' }));
+    svg.append(s('rect', { x: 0, y: 0, width: SHOT_W, height: SHOT_H, class: 'dim grey-out', mask: 'url(#m-lit)' }));
     const sp = s('rect', { x: 0, y: 0, width: SHOT_W, height: SHOT_H, class: 'dim spot', mask: 'url(#m-spot)', id: 'spot' });
     sp.style.opacity = 0; svg.append(sp);
 
@@ -95,8 +96,8 @@
     // an item's lit area opens its page, or selects it when it has none (or when only its tap area opens the page)
     const taps = [];
     for (const it of page.items) {
-      const opens = dest(it) && !it.tap;
-      taps.push({ shapes: it.lit, to: opens ? dest(it) : null, it });
+      const direct = dest(it) && !it.tap;
+      taps.push({ shapes: it.lit, to: direct ? dest(it) : null, it });
       if (it.to && it.tap) taps.push({ shapes: [it.tap], to: it.to, it });
     }
     taps.sort((a, b) => Math.max(...b.shapes.map(area)) - Math.max(...a.shapes.map(area)));
@@ -133,7 +134,7 @@
       svg.append(g);
     }
     for (const it of page.items) {
-      const g = s('g', { class: 'num', 'data-n': it.n, role: 'button', 'aria-label': `${it.n}. ${it.name}` });
+      const g = s('g', { class: opens(it) ? 'num opens' : 'num', 'data-n': it.n, role: 'button', 'aria-label': `${it.n}. ${it.name}` });
       g.append(s('circle', { cx: it.at[0], cy: it.at[1], r: R }));
       const t = s('text', { x: it.at[0], y: it.at[1] + 2, 'font-size': String(it.n).length > 1 ? 48 : 56 }); t.textContent = it.n; g.append(t);
       g.addEventListener('click', () => select(it.n, true));
@@ -151,7 +152,7 @@
       const h = el('h2', {}, it.name);
       if (it.to) h.append(el('a', { class: 'open', href: '#' + it.to, 'aria-label': 'Open ' + PAGES[it.to].title }, 'Open'));
       if (it.overlay) { const label = it.button || 'Open', b = el('button', { class: 'open', type: 'button', 'aria-label': label + ' ' + it.overlay.title }, label); b.addEventListener('click', () => { select(it.n, false); showOverlay(it); }); h.append(b); }
-      a.append(el('span', { class: 'n' }, String(it.n)), h);
+      a.append(el('span', { class: opens(it) ? 'n opens' : 'n' }, String(it.n)), h);
       if (it.text) a.append(el('p', {}, it.text));
       a.addEventListener('click', ev => { if (!ev.target.closest('a, button')) select(it.n, false); });
       a.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.target.closest('a, button')) select(it.n, false); });
@@ -160,12 +161,14 @@
       panel.append(a);
     }
     if (page.note) panel.append(el('p', { class: 'note' }, page.note));
+    panel.querySelectorAll('.ref').forEach(r => r.classList.toggle('opens', page.items.some(it => String(it.n) === r.textContent && opens(it))));
   }
 
   // spotlight: darken every explained element except item n (n = null: everything lit)
   function spotlight(n) {
     svg.querySelectorAll('#m-spot [data-n]').forEach(k => { k.style.display = String(n) === k.dataset.n ? '' : 'none'; });
     const sp = $('spot'); if (sp) sp.style.opacity = n ? .82 : 0;
+    svg.classList.toggle('spotting', !!n);   // the other numbers dim too
     svg.querySelectorAll('.num').forEach(g => g.classList.toggle('on', String(n) === g.dataset.n));
   }
   function select(n, scrollPanel) {
@@ -233,7 +236,7 @@
   }
   function itemLink(p, it, hit) {
     const a = el('a', { href: `#${p}/${it.n}`, class: hit ? 'hit' : '' });
-    a.append(el('span', { class: 'n' }, String(it.n)), el('span', {}, it.name));
+    a.append(el('span', { class: opens(it) ? 'n opens' : 'n' }, String(it.n)), el('span', {}, it.name));
     if (hit) a.append(el('span', { class: 'where' }, PAGES[p].title));
     return a;
   }
@@ -268,16 +271,16 @@
   search.addEventListener('input', renderList);
   list.addEventListener('click', ev => { if (ev.target.closest('a')) setDrawer(false); });
 
-  // show / hide every tap area that opens another page (remembered in this browser when it can be)
-  function setTaps(on) {
-    svg.classList.toggle('showtaps', on);
-    tapsBtn.setAttribute('aria-pressed', String(on));
-    tapsBtn.textContent = on ? 'Hide tap areas' : 'Show tap areas';
-    try { localStorage.setItem('showtaps', on ? '1' : ''); } catch (e) {}
+  // gray out everything that isn't interactable (off at first; remembered in this browser when it can be)
+  function setGrey(on) {
+    svg.classList.toggle('grey', on);
+    greyBtn.setAttribute('aria-pressed', String(on));
+    greyBtn.textContent = on ? 'Show everything' : 'Show only interactable elements';
+    try { localStorage.setItem('grey', on ? '1' : ''); } catch (e) {}
   }
-  let tapsOn = false; try { tapsOn = localStorage.getItem('showtaps') === '1'; } catch (e) {}
-  setTaps(tapsOn && !document.body.classList.contains('slide'));
-  tapsBtn.addEventListener('click', () => setTaps(tapsBtn.getAttribute('aria-pressed') !== 'true'));
+  let greyOn = false; try { greyOn = localStorage.getItem('grey') === '1'; } catch (e) {}
+  setGrey(greyOn && !document.body.classList.contains('slide'));
+  greyBtn.addEventListener('click', () => setGrey(greyBtn.getAttribute('aria-pressed') !== 'true'));
 
   // tapping anywhere that isn't an element, a number or an explanation clears the selection
   document.addEventListener('click', ev => {
