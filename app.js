@@ -4,7 +4,7 @@
   const NS = 'http://www.w3.org/2000/svg', SHOT_W = 1440, SHOT_H = 2825, R = 42;   // callout radius at 1440px, as on the sheets
   const $ = id => document.getElementById(id);
   const svg = $('svg'), panel = $('panel'), drawer = $('drawer'), backdrop = $('backdrop'), menuBtn = $('menu-btn'), search = $('search'), list = $('list');
-  const greyBtn = $('grey-btn'), ver = $('ver'), overlay = $('overlay');
+  const greyBtn = $('grey-btn'), ver = $('ver'), overlay = $('overlay'), game = $('game');
   const params = new URLSearchParams(location.search);
   if (params.has('slide')) document.body.classList.add('slide');
   if (params.has('outline')) svg.classList.add('outline');
@@ -44,7 +44,7 @@
     const [x0, y0, x1, y1] = view(), w = x1 - x0, h = y1 - y0;
     const hdr = document.querySelector('header').offsetHeight, phone = innerWidth <= 760;
     const availH = innerHeight - hdr - (phone ? 16 : 28);
-    const availW = phone ? innerWidth : innerWidth - 32 - 20 - 300;
+    const availW = phone ? innerWidth : innerWidth - 32 - (isList() ? 0 : 20 + 300);   // a list page has no explanations beside it
     const box = $('shot'), popup = !!page.view;
     box.classList.toggle('popup', popup);
     if (popup) {
@@ -58,6 +58,7 @@
       svg.style.left = svg.style.top = '';
       const k = Math.min(availH / h, availW / w);
       svg.setAttribute('width', Math.floor(w * k)); svg.setAttribute('height', Math.floor(h * k));
+      if (!(page.list && document.body.classList.contains('slide'))) game.style.transform = `scale(${k})`;
     }
   }
 
@@ -143,9 +144,126 @@
     svg.classList.remove('hint'); void svg.getBoundingClientRect(); svg.classList.add('hint');
   }
 
+  // ---------- list page: the game's scrolling settings list, drawn at 1440px wide over the screenshot and scaled with it ----------
+  function renderGame() {
+    game.replaceChildren(); game.hidden = !isList(); document.body.classList.toggle('listpage', isList()); document.body.classList.toggle('columns', !!page.list);
+    if (!isList()) return;
+    const own = page.list ? id : page.parent, L = PAGES[own].list,   // a popup shows its parent's list behind it
+      tabs = el('nav', { class: 'g-tabs' }), box = el('div', { class: 'g-list', tabindex: 0, 'aria-label': page.title }), bar = el('div', { class: 'g-bar' });
+    for (const [label, to] of L.tabs) tabs.append(el('a', to === own ? { href: '#' + to, 'aria-current': 'page' } : { href: '#' + to }, label));
+    let n = 0;
+    for (const sec of L.sections) {
+      const S = el('section', { class: 'g-sec' });
+      S.append(el('h2', {}, sec.title));
+      if (sec.help) S.append(el('a', { class: 'g-help', href: '#' + sec.help, 'aria-label': PAGES[sec.help].title }));
+      for (const r of sec.rows) S.append(gameRow(r, ++n));
+      box.append(S);
+    }
+    game.append(el('h1', {}, L.title), tabs, box, el('div', { class: 'g-fade' }), el('div', { class: 'g-bubble' }), bar);
+    for (const S of box.children) S.prepend(frame(S.offsetWidth, S.offsetHeight));
+    // the scroll bar on the right, which can be dragged
+    const move = () => { const t = bar.clientHeight - bar.firstChild.offsetHeight, m = box.scrollHeight - box.clientHeight; bar.firstChild.style.top = t * box.scrollTop / m + 'px'; };
+    const thumb = el('div', {}, '<span>▲</span><i></i><span>▼</span>'); bar.append(thumb);
+    thumb.style.height = bar.clientHeight * box.clientHeight / box.scrollHeight + 'px';
+    box.addEventListener('scroll', () => { L.scroll = box.scrollTop; move(); });
+    if (page.popup || L.back) box.scrollTop = L.scroll || 0;   // opening or closing a popup keeps the list where it was
+    L.back = !!page.popup;
+    thumb.addEventListener('pointerdown', ev => {
+      ev.preventDefault(); thumb.setPointerCapture(ev.pointerId);
+      const y = ev.clientY, s0 = box.scrollTop, k = game.getBoundingClientRect().width / game.offsetWidth;
+      thumb.onpointermove = e => { box.scrollTop = s0 + (e.clientY - y) / k * (box.scrollHeight - box.clientHeight) / (bar.clientHeight - thumb.offsetHeight); };
+      thumb.onpointerup = thumb.onpointercancel = () => { thumb.onpointermove = null; };
+    });
+    move();
+    if (page.popup) { [tabs, box, bar].forEach(e => { e.inert = true; }); game.append(el('div', { class: 'g-dim' }), gamePopup(page.popup)); }
+  }
+  const isList = () => !!(page.list || page.popup);
+  function toggleBtn(r, R, changed) {
+    const b = el('button', { type: 'button', class: 'g-switch' });
+    const paint = () => { b.setAttribute('aria-pressed', String(r.on)); b.setAttribute('aria-label', `${plain(r.text)}: ${r.on ? 'ON' : 'OFF'}`); R.classList.toggle('off', !r.on); };
+    b.addEventListener('click', () => { r.on = !r.on; paint(); if (changed) changed(); }); paint();
+    return b;
+  }
+  function choiceBtns(r, changed) {
+    const box = el('div', { class: 'g-choices' });
+    r.choices.forEach((name, i) => {
+      const b = el('button', { type: 'button', 'aria-pressed': String(i === r.sel) }, name);
+      b.addEventListener('click', () => { r.sel = i; [...box.children].forEach((x, j) => x.setAttribute('aria-pressed', String(i === j))); if (changed) changed(); });
+      box.append(b);
+    });
+    return box;
+  }
+  // a row's summary of its popup's settings, e.g. Start: ON  Ends: 3 days before
+  function summary(p) {
+    return p.boxes.map(b => `${b.as}: ${b.on === false ? 'OFF' : b.choices ? b.choices[b.sel] + (b.unit || '') : 'ON'}`).join('\u2003');
+  }
+  function gamePopup(p) {
+    const P = el('div', { class: 'g-popup' + (p.help ? ' help' : ''), role: 'dialog', 'aria-label': p.title }), body = el('div', { class: 'g-body' }), foot = el('div', { class: 'g-foot' });
+    P.append(el('h2', {}, p.title), body, foot);
+    const close = () => { location.hash = page.parent; };
+    if (p.help) {
+      body.append(el('h3', {}, p.plate), ...p.help.flatMap(([h, t]) => [el('h4', {}, h), el('p', {}, t)]));
+      const ok = el('button', { type: 'button' }, 'OK'); ok.addEventListener('click', close); foot.append(ok);
+      return P;
+    }
+    // work on a copy: Change saves it, Cancel drops it. Change stays dark until something is different, like in the game
+    const draft = p.boxes.map(b => ({ ...b })), save = el('button', { type: 'button' }, 'Change'), cancel = el('button', { type: 'button', class: 'cancel' }, 'Cancel');
+    const changed = () => { save.disabled = draft.every((b, i) => b.on === p.boxes[i].on && b.sel === p.boxes[i].sel); };
+    for (const b of draft) {
+      const B = el('div', { class: 'g-box' });
+      if (b.text) { const t = el('div', { class: 'g-line' }, `<p>${b.text}</p>`); t.append(toggleBtn(b, t, changed)); B.append(t); }
+      if (b.choices) {
+        B.classList.add('pick'); if (b.text) B.append(el('hr'));
+        B.append(el('p', {}, b.prompt + (b.note ? `<small>${b.note}</small>` : '')));
+        if (!b.text) B.append(el('hr'));
+        B.append(choiceBtns(b, changed));
+      }
+      body.append(B);
+    }
+    save.addEventListener('click', () => { draft.forEach((b, i) => Object.assign(p.boxes[i], { on: b.on, sel: b.sel })); close(); });
+    cancel.addEventListener('click', close); changed(); foot.append(save, cancel);
+    return P;
+  }
+  function gameRow(r, n) {
+    const R = el('div', { class: 'g-row', 'data-n': n }), notes = r.notes && el('ul', {}, r.notes.map(t => `<li>${t}</li>`).join(''));
+    if (r.volume) {
+      R.classList.add('volume'); R.append(el('h3', {}, r.text));
+      r.volume.forEach((name, i) => {
+        r.level = r.level || r.volume.map(() => 100);
+        const l = el('label', {}, `<span>${name}</span>`), s = el('input', { type: 'range', min: 0, max: 100, value: r.level[i] });
+        const paint = () => s.style.setProperty('--v', s.value + '%');
+        s.addEventListener('input', () => { r.level[i] = s.value; paint(); }); paint(); l.append(s); R.append(l);
+      });
+    } else if (r.choices) {
+      R.classList.add('choices');
+      R.append(choiceBtns(r));
+    } else {
+      R.append(el('p', {}, r.text + (r.to ? `<small>${summary(PAGES[r.to].popup)}</small>` : '')));
+      R.append(r.to ? el('a', { class: 'g-change', href: '#' + r.to, 'aria-label': 'Change ' + plain(r.text) }, 'Change') : toggleBtn(r, R));
+    }
+    if (notes) R.append(notes);
+    return R;
+  }
+  // a section's panel: cut corners and the slanted title plate
+  function frame(w, h) {
+    const f = s('svg', { class: 'g-frame', width: w, height: h, viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' }), c = 24, line = { fill: 'none', stroke: '#33527f', 'stroke-width': 5 };
+    const P = (pts, a) => f.append(s('polygon', { points: pts, ...a }));
+    P(`${c},3 ${w - c},3 ${w - 3},${c} ${w - 3},${h - c} ${w - c},${h - 3} ${c},${h - 3} 3,${h - c} 3,${c}`, { ...line, fill: 'rgba(20,22,40,.74)' });
+    for (const d of [`M68 5 L98 50 L290 50`, `M${w - 68} 5 L${w - 98} 50 L${w - 290} 50`]) f.append(s('path', { d, fill: 'none', stroke: '#2b466e', 'stroke-width': 4 }));
+    P(`255,3 325,100 ${w - 325},100 ${w - 255},3`, { ...line, fill: '#0a0d24' });
+    P(`291,14 309,14 309,40`, { fill: '#0d94b4' }); P(`${w - 291},14 ${w - 309},14 ${w - 309},40`, { fill: '#0d94b4' });
+    return f;
+  }
+  // show row n of a list page
+  function showRow(n) {
+    game.querySelectorAll('.g-row').forEach(r => r.classList.toggle('found', r.dataset.n === String(n)));
+    const r = game.querySelector('.g-row.found'), box = game.querySelector('.g-list');
+    if (r) box.scrollTop = r.offsetTop + r.offsetParent.offsetTop - box.clientHeight / 2 + r.offsetHeight / 2;
+  }
+
   // ---------- explanations ----------
   function renderPanel() {
-    panel.replaceChildren();
+    panel.replaceChildren(); panel.hidden = isList();
     if (page.intro) panel.append(el('p', { class: 'intro' }, page.intro));
     for (const it of page.items) {
       const a = el('article', { class: 'item', id: 'i-' + it.n, tabindex: 0 });
@@ -191,6 +309,7 @@
       item.append(document.createTextNode(PAGES[p].title));
       nav.append(item);
     });
+    nav.scrollLeft = nav.scrollWidth;   // on phones, show the current page's end of a long trail
   }
 
   // region-style switch between versions of one screen (page.toggle)
@@ -203,15 +322,21 @@
     if (pid !== id) {
       id = pid; page = PAGES[pid]; selected = null;
       ver.textContent = page.ver ? 'Ver. ' + page.ver : '';
-      renderCrumbs(); renderToggle(); renderShot(); renderPanel(); size(); renderList();
+      renderCrumbs(); renderToggle(); renderShot(); renderGame(); renderPanel(); size(); renderList();
       if (document.body.classList.contains('slide')) fitSlide();
       scrollTo(0, 0);
     }
-    select(n, true);
+    if (isList()) { if (n) showRow(n); document.title = `${page.title} · ${SITE.title}`; } else select(n, true);
   }
 
   // slide capture: a long panel flows into two columns so the whole page fits one slide
   function fitSlide() {
+    if (page.list) {   // the whole list, in columns
+      game.style.transform = '';
+      const k = Math.min((innerWidth - 40) / game.offsetWidth, (innerHeight - $('shot').getBoundingClientRect().top - 12) / game.offsetHeight);
+      game.style.transform = `translateX(${(innerWidth - game.offsetWidth * k) / 2}px) scale(${k})`;
+      return;
+    }
     panel.classList.remove('cols2');
     if (panel.getBoundingClientRect().bottom > innerHeight - 12) panel.classList.add('cols2');
   }
@@ -240,6 +365,7 @@
     if (hit) a.append(el('span', { class: 'where' }, PAGES[p].title));
     return a;
   }
+  const rowsOf = p => (PAGES[p].list ? PAGES[p].list.sections : []).flatMap(sec => sec.rows.map(r => ({ ...r, sec: sec.title })));   // a list page's rows, for the search
   function renderList() {
     list.replaceChildren();
     const q = search.value.trim().toLowerCase();
@@ -248,6 +374,7 @@
       for (const p of SITE.menu) {
         if (PAGES[p].title.toLowerCase().includes(q)) { list.append(pageLink(p)); hits++; }
         for (const it of PAGES[p].items) if ((it.name + ' ' + plain(it.text)).toLowerCase().includes(q)) { list.append(itemLink(p, it, true)); hits++; }
+        rowsOf(p).forEach((r, i) => { if ((r.text || r.sec).toLowerCase().includes(q)) { list.append(itemLink(p, { n: i + 1, name: plain((r.text || r.sec).replace(/<br>/g, ' ')) }, true)); hits++; } });
       }
       if (!hits) list.append(el('p', { class: 'none' }, 'Nothing matches.'));
       return;

@@ -9,6 +9,13 @@
 //   or back: true (goes to the parent page; no Open button), tap (with to: only this area opens the page; the rest of lit just selects the item).
 //   overlay ({ title, html } shown in a box over the page when the item is tapped, for info with no screen of its own; adds a button labeled
 //   button, default Open).
+// A list page (the Options tabs) has list instead of items: the game's scrolling settings list redrawn in English, working like the game's, with no explanations.
+//   list: title, tabs ([label, page] pairs), sections. A section: title, rows, optional help (an overlay, on its ? button).
+//   A row: text, and on (a toggle; its starting state), to (a Change button opening that popup page, whose settings are summed up under the text),
+//   notes (bullet lines), volume (slider names) or choices (button names) with sel (the selected one).
+// A popup page of a list page has popup instead of items, drawn over its parent's list. title, and either
+//   boxes: each has optional text with on (a toggle), prompt, note, choices with sel; as (its name in the parent row's summary), unit (added to the choice there), or
+//   help: [heading, text] pairs under a plate title (the ? popup).
 // The Monspot page has two versions, switched by the region toggle on its screenshot.
 // The Powers chart, shown over the page from Monspot's ? button and the Spot screen's power.
 const POWERS = { title: 'Powers', html: 'Values are Main / Sub<br><span class="yellow">Every power except Soul Badges Upgrade can also appear as a boosted Plus version</span><table class="powers"><tr><th></th><th></th><th class="plus">Plus</th><th>Regular</th></tr><tr><td class="icons"><img src="icons/power_stamina.png" alt=""></td><td>On quest clear, returns x% of stamina spent back</td><td class="plus">30% / 20%</td><td>20% / 10%</td></tr><tr><td class="icons"><img src="icons/power_exp.png" alt=""></td><td>On quest clear, gives EXP Bonus</td><td class="plus">75% / 50%</td><td>50% / 25%</td></tr><tr><td class="icons"><img src="icons/power_score.png" alt=""></td><td>On quest clear, gives Score Bonus</td><td class="plus">60pt / 40pt</td><td>40pt / 20pt</td></tr><tr><td class="icons"><img src="icons/power_luck.png" alt=""></td><td>Monsters get bonus luck</td><td class="plus">+30 / +20</td><td>+20 / +10</td></tr><tr><td class="icons"><img src="icons/power_nocon.png" alt=""></td><td>No-Continue Clear Bonus x2 Chance</td><td class="plus">75% / 50%</td><td>50% / 25%</td></tr><tr><td class="icons"><img src="icons/power_soul.png" alt=""></td><td>Soul Badges Upgrade</td><td class="plus">—</td><td>+2 / +1 levels</td></tr><tr><td class="icons"><img src="icons/power_fire.png" alt=""><img src="icons/power_water.png" alt=""><img src="icons/power_wood.png" alt=""><img src="icons/power_light.png" alt=""><img src="icons/power_dark.png" alt=""></td><td>Stat Boost for that element</td><td class="plus">ATK 2000 / 1500<br>HP 2000 / 1500<br>SPD 40.8 / 30.6</td><td>ATK 1500 / 500<br>HP 1500 / 500<br>SPD 30.6 / 10.2</td></tr><tr><td class="icons"><img src="icons/power_luckskill.png" alt=""></td><td>Luck Skill Activation Rate Up</td><td class="plus">2.2x / 2x</td><td>2x / 1.2x</td></tr><tr><td class="icons"><img src="icons/power_king.png" alt=""></td><td colspan="3">ALL of the above at Plus values. Only for Premium Monpass owners. Their MySpot power is ALWAYS the King icon</td></tr></table>※ Powers have no effect in some quests' };
@@ -17,13 +24,25 @@ const MONSPOT_REGIONS = [['Outside Japan', 'monspot'], ['In Japan', 'monspot-jap
 // The map area stays lit on both versions, so their different backgrounds show.
 const MONSPOT_MAP = { p: [[0, 736], [778, 736], [820, 640], [820, 636], [1440, 636], [1440, 2470], [0, 2470]] };
 
+// The Notification Settings popups differ only in the quest, the note and whether there's a start toggle.
+const DAYS = ['5 days', '4 days', '3 days', '2 days', '1 day'];
+const NOT_CLEARED = '※No notification if already cleared', LEFTOVERS = '※Only notifies if you have uncleared stages or unclaimed rewards left';
+const notifyPage = (quest, note, start = true, end = 'ends', as = 'Ends') => ({
+  title: `Notification Settings (${quest})`, ver: '33.2', parent: 'options-notifications', shot: 'screens/options.png', items: [], taps: [],
+  popup: { title: 'Notification Settings', boxes: [
+    ...(start ? [{ text: `When ${quest} starts`, on: true, as: 'Start' }] : []),
+    { text: `Before ${quest} ${end}`, on: true, as, unit: ' before', prompt: 'Choose how many days before to notify', note, choices: DAYS, sel: 2 },
+  ] },
+});
+const OPTION_TABS = [['Basic', 'options-basic'], ['Quest', 'options-quest'], ['Notifications', 'options-notifications']];
+
 window.SITE = {
   title: 'English Monst UI Guide',
   start: 'home',
   // The game's tab bar, at the bottom of every screenshot: always lit, and each tab with a page opens it from any page.
   // badges: the ! circles on the Shop and Striker tabs, which stick out above the bar (lit too, so they aren't cut off).
   tabbar: { top: 2476, badges: [{ c: [683, 2498, 31] }, { c: [1392, 2498, 31] }], tabs: [{ label: 'Home', to: 'home', r: [0, 2476, 240, 2825, 0] }] },
-  menu: ['home', 'gacha-ridora-lab', 'increase-limit', 'generate-screen', 'generate-screen-perk', 'monspot', 'monspot-japan', 'training-status', 'speed-up', 'spot', 'change-powers', 'shortcut-settings', 'more-options', 'data-backup', 'backup'],
+  menu: ['home', 'gacha-ridora-lab', 'increase-limit', 'generate-screen', 'generate-screen-perk', 'monspot', 'monspot-japan', 'training-status', 'speed-up', 'spot', 'change-powers', 'shortcut-settings', 'more-options', 'options-basic', 'options-quest', 'host-settings', 'collab-help', 'options-notifications', 'notify-tower-of-champions', 'notify-abyss', 'notify-abyss-depths', 'notify-uncharted-caves', 'notify-zetsu-tournament', 'notify-castle', 'notify-mausoleum', 'data-backup', 'backup'],
   pages: {
     'home': {
       title: 'Home Screen', ver: '33.2', badge: 'A', parent: null, shot: 'screens/home.png',
@@ -195,12 +214,150 @@ window.SITE = {
         { n: 2, name: 'Dictionary', text: 'Opens browser to the Official Dictionary website (External Link)', at: [407, 912], lit: [{ r: [393, 896, 720, 1174, 22] }] },
         { n: 3, name: 'Help', text: 'Opens the in-game help pages<br>[No Translations Planned]', at: [734, 912], lit: [{ r: [720, 896, 1047, 1174, 22] }] },
         { n: 4, name: 'Return to Title', text: 'Returns to the title animation', at: [80, 1343], lit: [{ r: [65, 1327, 392, 1605, 22] }] },
-        { n: 5, name: 'Options', at: [407, 1343], lit: [{ r: [393, 1327, 720, 1605, 22] }] },
+        { n: 5, name: 'Options', at: [407, 1343], lit: [{ r: [393, 1327, 720, 1605, 22] }], to: 'options-basic' },
         { n: 6, name: 'Data Backup', at: [734, 1343], lit: [{ r: [720, 1327, 1047, 1605, 22] }], to: 'data-backup' },
         { n: 7, name: 'Other', text: '[No Translations Planned]', at: [1060, 1343], lit: [{ r: [1046, 1327, 1373, 1605, 22] }] },
       ],
       taps: [{ to: 'home', shape: { c: [721, 2020, 89] }, label: 'Close' }],
     },
+    'options-basic': {
+      title: 'Options (Basic)', ver: '33.2', parent: 'more-options', shot: 'screens/options.png',
+      list: {
+        title: 'Options', tabs: OPTION_TABS,
+        sections: [
+          { title: 'Sound', rows: [
+            { text: 'Play Sound', on: true },
+            { text: 'Volume', volume: ['Music', 'Sound Effects'] },
+          ] },
+          { title: 'Auto-Lock Mons', rows: [
+            { text: 'Automatically Lock any ★6-evolvable Gacha mons', on: true },
+          ] },
+          { title: 'Animations', rows: [
+            { text: 'Skip the animation when using any scrolls', on: true },
+          ] },
+          { title: 'Graphics', rows: [
+            { choices: ['Low', 'Med', 'High', 'Max'], sel: 3, notes: ['Lowering quality may fix slowdowns', 'Raising the quality above what it was at launch closes Monst'] },
+          ] },
+          { title: 'Android Display', rows: [
+            { text: 'Hide Navigation Bar', on: false, notes: ['Swipe up from the bottom to show it', 'Changing this closes Monst'] },
+          ] },
+          { title: 'Oragon Navi', rows: [
+            { text: 'Show Oragon Navi on the Home screen', on: true },
+          ] },
+          { title: 'Sticker Settings', rows: [
+            { text: 'Also show stickers on your Dragon Board in the in-app dragon background', on: true },
+            { text: 'Hide the completion count for normal Sticker Missions', on: true },
+          ] },
+          { title: 'Monspot', rows: [
+            { text: 'Auto-place MySpot the first time you open Monspot each day', on: true },
+            { text: 'Attach an antenna when placing MySpot if you own no Power', on: true },
+          ] },
+        ],
+      },
+      items: [],
+      taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
+    },
+    'options-quest': {
+      title: 'Options (Quest)', ver: '33.2', parent: 'more-options', shot: 'screens/options.png',
+      list: {
+        title: 'Options', tabs: OPTION_TABS,
+        sections: [
+          { title: 'Display', rows: [
+            { text: 'Make the aim arrow easier to see', on: true },
+            { text: 'Show target marks with Gauge Killer', on: true },
+            { text: 'Show guide with Gauge Anti Block', on: true },
+            { text: 'Show shot order', on: true },
+          ] },
+          { title: 'Co-op Host Settings', rows: [
+            { text: 'Auto-kick guests who skip', to: 'host-settings' },
+          ] },
+          { title: 'Special Effects', rows: [
+            { text: 'Play Special SS cut-ins', on: true },
+            { text: "Use the mon's own BGM in the final battle", on: true },
+          ] },
+          { title: 'Time', rows: [
+            { text: 'Show time on map clear', on: true },
+          ] },
+          { title: 'Vibration', rows: [
+            { text: 'Vibrate in Co-Op:<br>• on your turn<br>• when a player disconnects', on: true },
+            { text: 'Vibrate when someone joins a co-op lobby', on: true },
+          ] },
+          { title: 'GJ Stamp Settings', rows: [
+            { text: 'Force the default Good Job Stamp', on: false },
+          ] },
+          { title: 'Save', rows: [
+            { text: 'Enable saving victory screenshots', on: true },
+          ] },
+          { title: 'Disallow Collab Mons', help: 'collab-help', rows: [
+            { text: 'Disallow collab mons in team', on: false },
+          ] },
+        ],
+      },
+      items: [],
+      taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
+    },
+    'options-notifications': {
+      title: 'Options (Notifications)', ver: '33.2', parent: 'more-options', shot: 'screens/options.png',
+      list: {
+        title: 'Options', tabs: OPTION_TABS,
+        sections: [
+          { title: 'Quest Notifications', rows: [
+            { text: 'When a new Zetsu-difficulty or <nobr>Chou-Kyuukyoku</nobr> quest first appears', on: true },
+            { text: 'Tower of Champions', to: 'notify-tower-of-champions' },
+            { text: 'Abyss', to: 'notify-abyss' },
+            { text: 'Abyss Depths', to: 'notify-abyss-depths' },
+            { text: 'Uncharted Caves', to: 'notify-uncharted-caves' },
+            { text: 'Zetsu Tournament', to: 'notify-zetsu-tournament' },
+            { text: 'Castle', to: 'notify-castle' },
+            { text: 'Mausoleum', to: 'notify-mausoleum' },
+          ] },
+          { title: 'Monspot Notifications', rows: [
+            { text: 'When a mon finishes training at the Monspot Training Door', on: true },
+          ] },
+          { title: 'Gouzetsu Bonus', rows: [
+            { text: 'When Gouzetsu Bonus items can be claimed', on: true },
+          ] },
+          { title: 'Full Stamina', rows: [
+            { text: 'When stamina is full', on: true },
+          ] },
+          { title: 'App Notifications', rows: [
+            { text: "When it's Monst Day", on: true },
+            { text: 'Noon, 2 days before the Gacha Ridora Lab claim deadline', on: true },
+            { text: 'When Mining Points are unused', on: true },
+            { text: 'Juushinka unlock info for owned mons', on: true },
+            { text: 'Show ! icon when an ad can be watched', on: true },
+            { text: 'Show ! icon when Mining Tickets can be bought', on: false },
+            { text: 'Show ! icon when Battle Cards are discounted', on: true },
+          ] },
+        ],
+      },
+      items: [],
+      taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
+    },
+    'host-settings': {
+      title: 'Co-op Host Settings', ver: '33.2', parent: 'options-quest', shot: 'screens/options.png', items: [], taps: [],
+      popup: { title: 'Co-op Host Settings', boxes: [
+        { text: 'Auto-kick guests who skip', on: true, as: 'Setting' },
+        { prompt: 'Disconnects a guest after they skip this many turns without shooting', choices: ['1x', '2x', '3x'], sel: 1, as: 'Limit' },
+      ] },
+    },
+    'collab-help': {
+      title: 'About Disallow Collab Mons', ver: '33.2', parent: 'options-quest', shot: 'screens/options.png', items: [], taps: [],
+      popup: { title: 'About Disallow Collab Mons', plate: 'Disallow Collab Mons', help: [
+        ['Team', 'No collab mons in team (including Guardian Beasts)'],
+        ['Co-op List / Co-op Lobby', 'All titles, badges, and frames are hidden'],
+        ['GJ Stamps', 'The default one plays'],
+        ['Friend Request Screen', "If a friend's mon is from a collab, the mon is hidden"],
+        ['Strike Stickers', 'Collab stickers are hidden from in-game backgrounds'],
+      ] },
+    },
+    'notify-tower-of-champions': notifyPage('Tower of Champions', NOT_CLEARED),
+    'notify-abyss': notifyPage('Abyss', NOT_CLEARED),
+    'notify-abyss-depths': notifyPage('Abyss Depths', NOT_CLEARED, false),
+    'notify-uncharted-caves': notifyPage('Uncharted Caves', NOT_CLEARED),
+    'notify-zetsu-tournament': notifyPage('Zetsu Tournament', NOT_CLEARED),
+    'notify-castle': notifyPage('Castle', LEFTOVERS, false, 'resets', 'Reset'),
+    'notify-mausoleum': notifyPage('Mausoleum', LEFTOVERS),
     'data-backup': {
       title: 'Data Backup', ver: '33.0', parent: 'more-options', shot: 'screens/data_backup.png',
       items: [
