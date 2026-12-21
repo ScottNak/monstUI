@@ -10,7 +10,8 @@
 //   overlay ({ title, html } shown in a box over the page when the item is tapped, for info with no screen of its own; adds a button labeled
 //   button, default Open).
 // A list page (the Options tabs) has list instead of items: the game's scrolling settings list redrawn in English, working like the game's, with no explanations.
-//   list: title, tabs ([label, page] pairs), sections. A section: title, rows, optional help (an overlay, on its ? button).
+//   list: title, optional tabs ([label, page] pairs), optional example (a line above the game's header, for content that changes), sections.
+//   A section: title, rows (or html, for a panel that isn't a list of settings), optional library: true (the To Library button), optional help (an overlay, on its ? button).
 //   A row: text, and on (a toggle; its starting state), to (a Change button opening that popup page, whose settings are summed up under the text),
 //   notes (bullet lines), volume (slider names) or choices (button names) with sel (the selected one).
 // A popup page of a list page has popup instead of items, drawn over its parent's list. title, and either
@@ -34,6 +35,9 @@ const notifyPage = (quest, note, start = true, end = 'ends', as = 'Ends') => ({
     { text: `Before ${quest} ${end}`, on: true, as, unit: ' before', prompt: 'Choose how many days before to notify', note, choices: DAYS, sel: 2 },
   ] },
 });
+// Lucky Mons: a grid of portraits (icons/lucky_<n>.png; the most luck owned stays in Japanese, with 極 explained on the Max Luck Mons Owned line), and the two halves of a week.
+const luckyGrid = mons => `<div class="g-mons">${mons.map(n => `<img src="icons/lucky_${n}.png" alt="">`).join('')}</div>`;
+const LUCKY_FIRST = [1, 2, 3, 4], LUCKY_SECOND = [5, 6, 7, 8];
 const OPTION_TABS = [['Basic', 'options-basic'], ['Quest', 'options-quest'], ['Notifications', 'options-notifications']];
 
 window.SITE = {
@@ -42,7 +46,7 @@ window.SITE = {
   // The game's tab bar, at the bottom of every screenshot: always lit, and each tab with a page opens it from any page.
   // badges: the ! circles on the Shop and Striker tabs, which stick out above the bar (lit too, so they aren't cut off).
   tabbar: { top: 2476, badges: [{ c: [683, 2498, 31] }, { c: [1392, 2498, 31] }], tabs: [{ label: 'Home', to: 'home', r: [0, 2476, 240, 2825, 0] }] },
-  menu: ['home', 'gacha-ridora-lab', 'increase-limit', 'generate-screen', 'generate-screen-perk', 'monspot', 'monspot-japan', 'training-status', 'speed-up', 'spot', 'change-powers', 'shortcut-settings', 'more-options', 'options-basic', 'options-quest', 'host-settings', 'collab-help', 'options-notifications', 'notify-tower-of-champions', 'notify-abyss', 'notify-abyss-depths', 'notify-uncharted-caves', 'notify-zetsu-tournament', 'notify-castle', 'notify-mausoleum', 'data-backup', 'backup'],
+  menu: ['home', 'gacha-ridora-lab', 'increase-limit', 'generate-screen', 'generate-screen-perk', 'monspot', 'monspot-japan', 'training-status', 'speed-up', 'spot', 'change-powers', 'shortcut-settings', 'lucky-mons', 'more-options', 'options-basic', 'options-quest', 'host-settings', 'collab-help', 'options-notifications', 'notify-tower-of-champions', 'notify-abyss', 'notify-abyss-depths', 'notify-uncharted-caves', 'notify-zetsu-tournament', 'notify-castle', 'notify-mausoleum', 'data-backup', 'backup'],
   pages: {
     'home': {
       title: 'Home Screen', ver: '33.2', badge: 'A', parent: null, shot: 'screens/home.png',
@@ -58,7 +62,7 @@ window.SITE = {
         { n: 7, name: 'Monspot', at: [88, 1930], lit: [{ r: [67, 1911, 434, 2114, 22] }], to: 'monspot' },
         { n: 8, name: 'Shortcut', at: [614, 1974], tap: { c: [880, 1980, 58] }, lit: [{ p: [[937, 1966], [930, 1950], [917, 1935], [902, 1926], [887, 1922], [873, 1922], [858, 1926], [843, 1935], [831, 1948], [800, 1937], [700, 1935], [606, 1953], [567, 1982], [544, 2019], [542, 2029], [548, 2054], [577, 2079], [585, 2083], [700, 2089], [855, 2080], [863, 2075], [891, 2037], [910, 2030], [928, 2013], [938, 1989]] }], to: 'shortcut-settings' },
         { n: 9, name: 'Quest', at: [500, 2030], lit: [{ p: [[558, 1945], [525, 1977], [497, 2016], [478, 2056], [465, 2107], [463, 2161], [469, 2202], [478, 2232], [487, 2252], [487, 2273], [522, 2348], [521, 2366], [490, 2406], [495, 2408], [944, 2407], [946, 2405], [926, 2369], [921, 2355], [948, 2310], [948, 2254], [963, 2217], [970, 2187], [973, 2161], [973, 2127], [967, 2086], [958, 2056], [943, 2023], [917, 1984], [878, 1945], [839, 1919], [793, 1900], [745, 1890], [691, 1890], [643, 1900], [597, 1919]] }] },
-        { n: 10, name: 'Lucky Mons', at: [1009, 1930], lit: [{ r: [988, 1911, 1190, 2163, 22] }] },
+        { n: 10, name: 'Lucky Mons', at: [1009, 1930], lit: [{ r: [988, 1911, 1190, 2163, 22] }], to: 'lucky-mons' },
         { n: 11, name: 'Navi', at: [1234, 1930], lit: [{ r: [1209, 1911, 1421, 2163, 22] }] },
         { n: 12, name: 'Missions', at: [46, 2226], lit: [{ p:[[17,2284],[16,2317],[22,2343],[33,2365],[57,2391],[80,2405],[102,2412],[153,2414],[166,2428],[179,2435],[360,2435],[368,2432],[374,2426],[378,2414],[482,2414],[500,2403],[522,2364],[522,2350],[446,2219],[429,2201],[405,2195],[115,2195],[102,2197],[80,2204],[65,2212],[39,2236],[24,2261]] }] },
         { n: 13, name: 'Join Co-Op', at: [1020, 2215], lit: [{ p: [[922, 2355], [922, 2359], [947, 2405], [955, 2410], [1281, 2410], [1281, 2297], [1284, 2291], [1295, 2282], [1322, 2281], [1303, 2266], [1292, 2248], [1289, 2237], [1290, 2212], [1297, 2196], [1016, 2197]] }] },
@@ -206,6 +210,24 @@ window.SITE = {
         { n: 3, name: 'OK', at: [548, 2036], lit: [{ r: [533, 2023, 907, 2177, 28] }], back: true },
       ],
       taps: [],
+    },
+    'lucky-mons': {
+      title: 'Lucky Mons', ver: '33.2', parent: 'home', shot: 'screens/lucky_mons.png',
+      list: {
+        title: 'Lucky Mons', example: 'Example from Dec 20 – Dec 27',
+        sections: [
+          { title: 'Effects', html: `<h3>Bonuses for Owning</h3>
+            <dl><dt>Own 1 Max Luck</dt><dd>10% Off Luck Exchange</dd><dt>Own 2 Max Luck</dt><dd>+60 Library Points</dd><dt>Own 3 Max Luck</dt><dd>+1 Bonus Luck Chest</dd></dl>
+            <h3>Bonus for Using</h3>
+            <p class="g-use">Put a Max Luck Mon in the first slot of your team for +1 Bonus Luck Chest<br>※Doesn't stack with the Own 3 Max Luck bonus</p>` },
+          { title: "This Week's Mons", library: true, html: `<p class="g-count"><em>Max Luck Mons Owned (ML = <i>極</i>)</em> <span><b>5</b>/8</span></p>
+            <p class="g-dates">Active Dates: Dec 20 11:00 – Dec 27 10:59 (JP Time)</p>${luckyGrid([...LUCKY_FIRST, ...LUCKY_SECOND])}` },
+          { title: "Next Week's Mons", library: true, html: `<p class="g-dates">Active Dates: Dec 27 11:00 – Jan 03 10:59 (JP Time)</p>${luckyGrid(LUCKY_SECOND)}
+            <div class="g-tba"><i></i><i></i><i></i><i></i><span>Next week's lucky mons TBA</span></div>` },
+        ],
+      },
+      items: [],
+      taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
     },
     'more-options': {
       title: 'More Options', ver: '33.0', parent: 'home', shot: 'screens/more_options.png', view: [14, 712, 1426, 2158],

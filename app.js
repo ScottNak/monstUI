@@ -150,15 +150,19 @@
     if (!isList()) return;
     const own = page.list ? id : page.parent, L = PAGES[own].list,   // a popup shows its parent's list behind it
       tabs = el('nav', { class: 'g-tabs' }), box = el('div', { class: 'g-list', tabindex: 0, 'aria-label': page.title }), bar = el('div', { class: 'g-bar' });
-    for (const [label, to] of L.tabs) tabs.append(el('a', to === own ? { href: '#' + to, 'aria-current': 'page' } : { href: '#' + to }, label));
+    for (const [label, to] of L.tabs || []) tabs.append(el('a', to === own ? { href: '#' + to, 'aria-current': 'page' } : { href: '#' + to }, label));
     let n = 0;
     for (const sec of L.sections) {
       const S = el('section', { class: 'g-sec' });
       S.append(el('h2', {}, sec.title));
       if (sec.help) S.append(el('a', { class: 'g-help', href: '#' + sec.help, 'aria-label': PAGES[sec.help].title }));
-      for (const r of sec.rows) S.append(gameRow(r, ++n));
+      if (sec.library) S.append(el('span', { class: 'g-library' }, 'To Library'));
+      if (sec.html) S.append(el('div', { class: 'g-html', 'data-n': ++n }, sec.html));
+      for (const r of sec.rows || []) S.append(gameRow(r, ++n));
       box.append(S);
     }
+    game.classList.toggle('notabs', !L.tabs);
+    if (L.example) game.append(el('p', { class: 'g-example' }, L.example));
     game.append(el('h1', {}, L.title), tabs, box, el('div', { class: 'g-fade' }), el('div', { class: 'g-bubble' }), bar);
     for (const S of box.children) S.prepend(frame(S.offsetWidth, S.offsetHeight));
     // the scroll bar on the right, which can be dragged
@@ -256,8 +260,8 @@
   }
   // show row n of a list page
   function showRow(n) {
-    game.querySelectorAll('.g-row').forEach(r => r.classList.toggle('found', r.dataset.n === String(n)));
-    const r = game.querySelector('.g-row.found'), box = game.querySelector('.g-list');
+    game.querySelectorAll('[data-n]').forEach(r => r.classList.toggle('found', r.dataset.n === String(n)));
+    const r = game.querySelector('[data-n].found'), box = game.querySelector('.g-list');
     if (r) box.scrollTop = r.offsetTop + r.offsetParent.offsetTop - box.clientHeight / 2 + r.offsetHeight / 2;
   }
 
@@ -365,7 +369,7 @@
     if (hit) a.append(el('span', { class: 'where' }, PAGES[p].title));
     return a;
   }
-  const rowsOf = p => (PAGES[p].list ? PAGES[p].list.sections : []).flatMap(sec => sec.rows.map(r => ({ ...r, sec: sec.title })));   // a list page's rows, for the search
+  const rowsOf = p => (PAGES[p].list ? PAGES[p].list.sections : []).flatMap(sec => sec.html ? [{ text: sec.title, find: plain(sec.html) }] : sec.rows.map(r => ({ ...r, sec: sec.title })));   // a list page's rows, for the search
   function renderList() {
     list.replaceChildren();
     const q = search.value.trim().toLowerCase();
@@ -374,7 +378,7 @@
       for (const p of SITE.menu) {
         if (PAGES[p].title.toLowerCase().includes(q)) { list.append(pageLink(p)); hits++; }
         for (const it of PAGES[p].items) if ((it.name + ' ' + plain(it.text)).toLowerCase().includes(q)) { list.append(itemLink(p, it, true)); hits++; }
-        rowsOf(p).forEach((r, i) => { if ((r.text || r.sec).toLowerCase().includes(q)) { list.append(itemLink(p, { n: i + 1, name: plain((r.text || r.sec).replace(/<br>/g, ' ')) }, true)); hits++; } });
+        rowsOf(p).forEach((r, i) => { if (((r.text || r.sec) + ' ' + (r.find || '')).toLowerCase().includes(q)) { list.append(itemLink(p, { n: i + 1, name: plain((r.text || r.sec).replace(/<br>/g, ' ')) }, true)); hits++; } });
       }
       if (!hits) list.append(el('p', { class: 'none' }, 'Nothing matches.'));
       return;

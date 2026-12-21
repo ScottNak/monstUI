@@ -176,6 +176,31 @@ body.slide #panel.cols2 .item { break-inside: avoid; }
 .g-bar { position: absolute; left: 1398px; top: 780px; width: 20px; height: 1650px; border: 3px solid #44464a; border-radius: 10px; background: rgba(0, 0, 0, .5); }
 .g-bar div { position: absolute; left: -14px; width: 42px; border-radius: 21px; background: #9c9c9c; cursor: grab; touch-action: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #55575b; font-size: 24px; line-height: 1; }
 .g-bar i { width: 24px; height: 22px; background: repeating-linear-gradient(#55575b 0 4px, transparent 4px 9px); }
+/* a list page without tabs (Lucky Mons): the list starts right under the title */
+.notabs .g-list { top: 556px; height: 1920px; padding-top: 34px; }
+.notabs .g-bar { top: 576px; height: 1854px; }
+.notabs .g-fade, .notabs .g-tabs { display: none !important; }
+#game.notabs h1 { font-size: 72px; }   /* clears the ? button beside the title */
+.g-example { position: absolute; left: 0; right: 0; top: 26px; margin: 0 auto; width: max-content; padding: 6px 34px; border-radius: 40px; background: rgba(0, 0, 0, .7); border: 3px solid var(--badge); font-size: 46px; }
+.g-html { position: relative; }
+.g-html.found { outline: 6px solid var(--hi); outline-offset: 8px; border-radius: 12px; }
+.g-html p, .g-html dl, .g-html dd { margin: 0; }
+.g-html { text-shadow: 3px 3px 3px #000; }
+.g-html h3 { margin: 0 10px 26px; padding: 0 20px; font-size: 48px; line-height: 82px; font-weight: 600; border: 3px solid #1c7f9c; background: linear-gradient(rgba(4, 20, 30, .8), rgba(28, 90, 100, .45)); clip-path: polygon(0 0, 100% 0, calc(100% - 48px) 100%, 0 100%); }
+.g-html dl { display: grid; grid-template-columns: max-content 1fr; margin: 0 24px 34px 10px; }
+.g-html dt, .g-html dd { padding: 28px 0; line-height: 68px; }
+.g-html dt { color: #ffe600; padding-left: 90px; padding-right: 36px; background: url(icons/ui_clover.png) 0 50% / 76px no-repeat; }
+.g-html dt:nth-of-type(n+2), .g-html dd:nth-of-type(n+2) { border-top: 2px solid #5b6070; }
+.g-use { padding: 0 24px 0 100px; background: url(icons/ui_lucky.png) 10px 4px / 82px no-repeat; }
+.g-count { display: flex; justify-content: space-between; padding: 0 30px 0 94px; line-height: 108px; border: 2px solid #4b4d52; border-radius: 12px; background: url(icons/ui_clover.png) 8px 50% / 76px no-repeat, rgba(0, 0, 0, .8); }
+.g-count b { color: #ffe600; } .g-count em, .g-count i { font-style: normal; } .g-count i { color: #2be02b; font-weight: 600; }
+.g-html .g-dates { margin: 24px -14px 40px; text-align: center; font-size: 46px; line-height: 78px; border: solid #1d47a8; border-width: 3px 0; background: rgba(16, 32, 84, .55); }
+.g-mons { display: grid; grid-template-columns: repeat(4, 217px); gap: 46px; justify-content: center; }
+.g-mons img { width: 226px; height: 260px; margin: -8px 0 0 -1px; }
+.g-tba { position: relative; display: grid; grid-template-columns: repeat(4, 217px); gap: 46px; justify-content: center; margin-top: 46px; }
+.g-tba i { height: 214px; border: 2px solid #55575b; border-radius: 8px; background: #2c2d31; }
+.g-tba span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; padding: 30px 48px; border: 6px solid #d8d8d8; border-radius: 26px; background: #000; outline: 5px solid #000; }
+.g-library { white-space: nowrap; position: absolute; right: 22px; top: 16px; width: 290px; height: 99px; padding: 0 22px 0 88px; background: url(icons/ui_challenge.png) center / 100% 100%; display: grid; place-items: center; font-size: 38px; font-weight: 600; text-shadow: 3px 3px 0 #000, 0 0 5px #000; }
 /* its popups (Change buttons and ?) */
 .g-dim { position: absolute; left: 0; top: 580px; width: 1440px; height: 1896px; background: rgba(0, 0, 0, .55); }
 .g-popup { position: absolute; left: 720px; top: 1524px; transform: translate(-50%, -50%); width: 1184px; padding: 0 42px 74px; background: linear-gradient(#2a3563, #272a50); --cut: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px); clip-path: var(--cut); }
@@ -210,3 +235,4 @@ body.slide.columns .g-tabs { position: relative; height: 170px; }
 body.slide.columns .g-tabs a { top: 0; margin-left: 1350px; }
 body.slide.columns .g-list { position: static; width: auto; height: auto; padding: 0; overflow: visible; columns: 3; column-gap: 30px; }
 body.slide.columns .g-sec { break-inside: avoid; margin-left: 0; }
+body.slide.columns .g-example { position: static; margin-bottom: 30px; }
