@@ -293,12 +293,34 @@ body.slide #panel.cols2 .item { break-inside: avoid; }
 .g-html .m-card h4 { position: absolute; top: 64px; margin: 0; font-size: 46px; line-height: 72px; font-weight: 600; color: #f3ec9c; text-shadow: 4px 4px 0 #000; } .m-card .rank { left: 520px; } .m-card .sticker { left: 200px; }
 .g-html .m-card p { position: absolute; left: 204px; top: 232px; font-size: 52px; line-height: 64px; font-weight: 600; text-shadow: 4px 4px 0 #000; white-space: nowrap; }
 .m-card span { position: absolute; left: 204px; top: 306px; font-size: 44px; line-height: 60px; color: #28ebf5; text-shadow: 3px 3px 0 #000; }
+.m-card .castle { left: 384px; } .m-card [class^=week] { left: 344px; }
+.m-card > i { position: absolute; right: 52px; top: 306px; font-style: normal; font-size: 44px; line-height: 60px; text-shadow: 3px 3px 0 #000; }
+.g-html .m-card:has(.week3, .week4) p { left: 520px; top: 228px; } .m-card:has(.week3, .week4) span { left: 520px; top: 288px; width: 700px; font-size: 38px; line-height: 46px; color: #ffe04a; }
+/* ① and ② have five reward pictures, so their English goes right of them */
+.g-html .m-card:has(.week1, .week2) p { left: 852px; top: 304px; }
+/* the Castle rewards: three across, the battle count over its reward tiles */
+.m-castle { width: 1276px; margin-top: 24px; padding: 18px 20px 20px; border: 5px solid var(--edge); border-radius: 24px; background: rgba(8, 20, 25, .93); display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.g-html .m-castle h3 { grid-column: 1 / -1; margin: 0; padding: 0; border: 0; background: none; font-size: 56px; line-height: 72px; text-align: center; }
+.m-castle > div { height: 224px; border-radius: 14px; background: #10222b; display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 20px; }
+.m-castle b { grid-column: 1 / -1; height: 60px; text-align: center; font-size: 56px; line-height: 62px; color: #f3ec9c; }
+.m-castle .m-tile { position: relative; width: 152px; height: 152px; } .m-castle .m-tile img { width: 104px; height: 104px; object-fit: contain; } .m-castle .m-tile img[src*="soul"] { width: 140px; max-width: none; height: 107px; margin: 0 0 32px; }
+.m-castle b + .m-tile:last-child { grid-column: 1 / -1; justify-self: center; }
+.m-castle .m-tile i { left: -12px; right: -12px; font-size: 44px; line-height: 46px; }
 .regular .n-note { width: 1276px; margin: 14px 0 0; padding: 18px 26px; } .regular .n-note p { font-size: 47px; line-height: 58px; white-space: normal; text-align: left; }
+.regular .n-note:first-child { margin: 0 0 14px; } .n-note .warn { color: #ff4d4d; }
 .m-claim { position: absolute; left: 434px; top: 2327px; width: 574px; height: 118px; background: url(icons/mis_claim.png) 0 0 / 100% 100%; text-align: center; font-size: 66px; line-height: 112px; font-weight: 700; text-shadow: 4px 4px 0 #000; pointer-events: none; }
 .regular .g-list { padding: 84px 0 200px; }
 #game.regular.wide .g-list { top: 142px; width: 4320px; height: 2190px; padding: 0 0 0 30px; display: grid; grid-template-columns: repeat(3, 1430px); grid-auto-rows: 660px; align-content: start; overflow: visible; pointer-events: none; }   /* it covers the header, whose tabs and Back button must stay tappable */
 .regular.wide .g-sec { margin: 0 0 0 52px; } .regular.wide .g-sec:first-child { grid-column: 2; }
 .regular.wide .m-claim { left: 1873px; top: 2190px; }
+/* Recurring, wide: CM missions under the header, Castle in the middle, the four dailies on the right */
+#game.recurring.wide .g-list { display: block; height: 1912px; }
+.recurring.wide .g-sec { position: absolute; margin: 0; left: 82px; }
+.recurring.wide .g-sec:nth-child(n+3) { left: 1512px; } .recurring.wide .g-sec:nth-child(n+5) { left: 2942px; }
+.recurring.wide .g-sec:nth-child(1) { top: 660px; } .recurring.wide .g-sec:nth-child(2) { top: 1382px; }
+.recurring.wide .g-sec:nth-child(3) { top: 0; } .recurring.wide .g-sec:nth-child(4) { top: 660px; }
+.recurring.wide .g-sec:nth-child(5) { top: 0; } .recurring.wide .g-sec:nth-child(6) { top: 604px; } .recurring.wide .g-sec:nth-child(7) { top: 1034px; } .recurring.wide .g-sec:nth-child(8) { top: 1464px; }
+.recurring.wide .m-claim { top: 1908px; }
 /* its popups (Change buttons and ?) */
 .g-dim { position: absolute; left: 0; top: 580px; width: 1440px; height: 1896px; background: rgba(0, 0, 0, .55); }
 .g-popup { position: absolute; left: 720px; top: 1524px; transform: translate(-50%, -50%); width: 1184px; padding: 0 42px 74px; background: linear-gradient(#2a3563, #272a50); --cut: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px); clip-path: var(--cut); }
@@ -344,3 +366,4 @@ body.slide.columns #game.missions { width: 4215px; }
 body.slide.columns .missions .g-tabs > :nth-child(n) { margin-left: 1388px; }
 body.slide.columns .missions .g-list { padding: 0; }
 body.slide.columns .regular .g-sec { margin: 0 0 40px 40px; }
+body.slide.columns .recurring .g-sec:nth-child(3), body.slide.columns .recurring .g-sec:nth-child(5) { break-before: column; }

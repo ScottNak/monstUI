@@ -55,10 +55,19 @@ const ORBS = ['orb', '×5'], GACHA = ['gacha', '×1'];
 const missionStep = (level, step, first, prize, missions) => ({ title: `${level} Step ${step}`, level, html:
   `<p class="m-step">${level}: Step ${step}</p><div class="m-all"><p>Complete All Step ${step} Missions</p><b>0/${missions.length}</b>${reward(...prize)}</div>`
   + missions.map(([text, icon, count], i) => `<div class="m-row"><b>${first + i}</b><p>${text}</p>${reward(icon, count)}<span class="m-hint">Hint</span></div>`).join('') });
-// Regular: one example card per kind of mission, exactly as in the game (icons/mis_c_<id>.png), with the English under its Japanese line (X for the part that changes; head: beside its yellow heading, times: for the repeat count) and our note on how the kind works below it.
-const missionCard = (id, name, text, note, { head, times } = {}) => ({ title: name, html:
-  `<div class="m-card"><img src="icons/mis_c_${id}.png" alt="">${head ? `<h4 class="${id}">${head}</h4>` : ''}<p>${text}</p>${times ? `<span>${times}</span>` : ''}</div><div class="n-note"><p>${note}</p></div>` });
-const MISSION_TABS = [['Step Up', 'missions'], ['Regular', 'missions-regular'], ['Recurring'], ['Limited Time']];
+// Regular and Recurring: one example card per kind of mission, exactly as in the game (icons/mis_c_<id>.png), with the English under its Japanese line (X for the part that changes; head: beside its yellow heading, times: a second line, for the repeat count or reset; left: under the time left) and our note on how the kind works below it (top: true puts it above, for a note on the whole column; under: a second note, below the card).
+const missionNote = (note) => note ? `<div class="n-note"><p>${note}</p></div>` : '';
+const missionCard = (id, name, text, note, { head, times, left, top, under } = {}) => ({ title: name, html:
+  `${top ? missionNote(note) : ''}<div class="m-card"><img src="icons/mis_c_${id}.png" alt="">${head ? `<h4 class="${id}">${head}</h4>` : ''}<p>${text}</p>${times ? `<span>${times}</span>` : ''}${left ? `<i>${left}</i>` : ''}</div>${top ? '' : missionNote(note)}${missionNote(under)}` });
+// The Castle missions' rewards: [battles, [icon, count]...].
+const CASTLE_REWARDS = [
+  [5, ['orb', '×5']], [10, ['wakuwakuminel', '×1']], [15, ['berryscroll', '×1']], [20, ['typescroll', '×1']],
+  [25, ['cmskip', '×10'], ['soul', '×60000']], [30, ['eraberu', '×2'], ['biscuit', '×2']], [35, ['wakuwakumin', '×2'], ['stick', '×2']], [40, ['templeticket', '×3'], ['okawaridice', '×2']],
+  [45, ['wakuwakuminel', '×1']], [50, ['berryscroll', '×1']], [55, ['typescroll', '×1']], [60, ['connect', '×1']],
+];
+const castleRewards = () => `<div class="m-castle"><h3>Castle Rewards (total Battles cleared)</h3>${CASTLE_REWARDS.map(([n, ...rs]) =>
+  `<div><b>${n}</b>${rs.map((r) => reward(...r)).join('')}</div>`).join('')}</div>`;
+const MISSION_TABS = [['Step Up', 'missions'], ['Regular', 'missions-regular'], ['Recurring', 'missions-recurring'], ['Limited Time']];
 const MISSION_EXTRA = '<span class="n-icon m-zetsu">Zetsu<br>Records</span><span class="n-icon m-record">Strike<br>Record</span><span class="m-active">Active</span>';
 const OPTION_TABS = [['Basic', 'options-basic'], ['Quest', 'options-quest'], ['Notifications', 'options-notifications']];
 
@@ -68,7 +77,7 @@ window.SITE = {
   // The game's tab bar, at the bottom of every screenshot: always lit, and each tab with a page opens it from any page.
   // badges: the ! circles on the Shop and Striker tabs, which stick out above the bar (lit too, so they aren't cut off).
   tabbar: { top: 2476, badges: [{ c: [683, 2498, 31] }, { c: [1392, 2498, 31] }], tabs: [{ label: 'Home', to: 'home', r: [0, 2476, 240, 2825, 0] }] },
-  menu: ['home', 'gacha-ridora-lab', 'increase-limit', 'generate-screen', 'generate-screen-perk', 'monspot', 'monspot-japan', 'training-status', 'speed-up', 'spot', 'change-powers', 'shortcut-settings', 'lucky-mons', 'navi', 'navi-regular', 'navi-collect', 'navi-ranking', 'missions', 'missions-regular', 'more-options', 'options-basic', 'options-quest', 'host-settings', 'collab-help', 'options-notifications', 'notify-tower-of-champions', 'notify-abyss', 'notify-abyss-depths', 'notify-uncharted-caves', 'notify-zetsu-tournament', 'notify-castle', 'notify-mausoleum', 'data-backup', 'backup'],
+  menu: ['home', 'gacha-ridora-lab', 'increase-limit', 'generate-screen', 'generate-screen-perk', 'monspot', 'monspot-japan', 'training-status', 'speed-up', 'spot', 'change-powers', 'shortcut-settings', 'lucky-mons', 'navi', 'navi-regular', 'navi-collect', 'navi-ranking', 'missions', 'missions-regular', 'missions-recurring', 'more-options', 'options-basic', 'options-quest', 'host-settings', 'collab-help', 'options-notifications', 'notify-tower-of-champions', 'notify-abyss', 'notify-abyss-depths', 'notify-uncharted-caves', 'notify-zetsu-tournament', 'notify-castle', 'notify-mausoleum', 'data-backup', 'backup'],
   pages: {
     'home': {
       title: 'Home Screen', ver: '33.2', badge: 'A', parent: null, shot: 'screens/home.png',
@@ -368,6 +377,20 @@ window.SITE = {
         missionCard('luck', 'Luck Missions', 'Get X to 30 Luck', 'Certain Chou-Kyuukyoku (超究極) Mons, like ピノック, シーラ and ケラート, each give a Super Type Scroll at 30 Luck. Find their quests in the Library'),
         missionCard('shin', 'Shin Monster Quests', 'Clear Shin Monster Quests', 'There are many other similar ones. Clear a Shin (真) Mon’s Chou-Kyuukyoku (超究極) quest and claim this to unlock its evolution'),
         missionCard('sticker', 'Sticker Missions', 'Clear X Event Quests', 'There are many other similar ones. Stickers are only for decorating your Boards. Some missions can be repeated', { head: 'Sticker', times: 'X more times available' }),
+      ] },
+      items: [], taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
+    },
+    'missions-recurring': {
+      title: 'Missions (Recurring)', ver: '33.2', parent: 'home', shot: 'screens/missions_regular.png',
+      list: { title: 'Missions', skin: 'missions regular recurring', tabs: MISSION_TABS, extra: MISSION_EXTRA + '<span class="m-claim">Claim All</span>', wide: true, sections: [
+        missionCard('cm_item', 'CM: Item', 'Watch a CM to get an item', 'Watch a CM, or use a CM Skip Ticket to get the reward right away. There’s a rare chance of a <b class="yellow">Lucky Result</b>!', { top: true, under: '<b class="yellow">Lucky Result</b>: a rarer item, sometimes even Orbs', times: 'Resets at 4 AM / 4 PM (JP Time)', left: 'X hours left' }),
+        missionCard('cm_box', 'CM: Monster Box', 'Watch a CM to expand your Monster Box', '', { under: '<b class="yellow">Lucky Result</b>: +10 Box space instead of +1', times: 'Resets at 4 AM / 4 PM (JP Time)', left: 'X hours left' }),
+        missionCard('castle', 'Castle Missions', 'Clear X Battles total in Castle', 'Counts battles from both Castle (試練の間) and Gardens (空中庭園). Resets on the 1st of every month<br><b class="warn">Scheduled to end in July 2027</b>', { top: true, head: 'Castle Only', left: 'X days left' }),
+        { title: 'Castle Rewards', html: castleRewards() },
+        missionCard('week1', 'Weekly Mission ①', 'Clear 1 Quest', 'Clear any 1 quest a day, up to 4 a week (Missions ① to ④). Resets every Monday at 4 AM (JP Time)', { top: true, head: 'Mission ①' }),
+        missionCard('week2', 'Weekly Mission ②', 'Clear 1 Quest', '', { head: 'Mission ②' }),
+        missionCard('week3', 'Weekly Mission ③', 'Clear 1 Quest', '', { head: 'Mission ③', times: 'Unlocks at 4 AM the day after clearing Mission ②' }),
+        missionCard('week4', 'Weekly Mission ④', 'Clear 1 Quest', '', { head: 'Mission ④', times: 'Unlocks at 4 AM the day after clearing Mission ③' }),
       ] },
       items: [], taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
     },
