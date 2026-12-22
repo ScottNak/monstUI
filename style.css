@@ -136,8 +136,8 @@ body.slide #panel.cols2 .item { break-inside: avoid; }
 #game button, #game .g-change, #game .g-help { border: 0; padding: 0; background: none center / 100% 100% no-repeat; color: #fff; font: 600 48px/1 var(--ui); display: grid; place-items: center; text-decoration: none; text-shadow: 3px 3px 0 #000, 0 0 5px #000; }
 #game button:hover, #game a:hover { filter: brightness(1.2); }
 #game h1 { position: absolute; left: 256px; top: 420px; margin: 0; font-size: 82px; line-height: 116px; font-weight: 600; }
-.g-tabs a { position: absolute; top: 594px; width: 442px; height: 135px; display: grid; place-items: center; background: url(icons/ui_tab_off.png) center / 100% 100%; color: #a9b3c4; font-size: 54px; font-weight: 600; text-decoration: none; text-shadow: 4px 4px 0 #000; }
-.g-tabs a:nth-child(1) { left: 27px; } .g-tabs a:nth-child(2) { left: 499px; } .g-tabs a:nth-child(3) { left: 971px; }
+.g-tabs > * { position: absolute; top: 594px; width: 442px; height: 135px; display: grid; place-items: center; background: url(icons/ui_tab_off.png) center / 100% 100%; color: #a9b3c4; font-size: 54px; font-weight: 600; text-decoration: none; text-shadow: 4px 4px 0 #000; }
+.g-tabs > :nth-child(1) { left: 27px; } .g-tabs > :nth-child(2) { left: 499px; } .g-tabs > :nth-child(3) { left: 971px; }
 .g-tabs a[aria-current] { background-image: url(icons/ui_tab_on.png); color: #fff; }
 .g-list { position: absolute; left: 0; top: 729px; width: 1440px; height: 1747px; padding: 61px 0 67px; overflow-y: scroll; scrollbar-width: none; overscroll-behavior: contain; outline: none; }
 .g-list::-webkit-scrollbar { display: none; }
@@ -201,6 +201,48 @@ body.slide #panel.cols2 .item { break-inside: avoid; }
 .g-tba i { height: 214px; border: 2px solid #55575b; border-radius: 8px; background: #2c2d31; }
 .g-tba span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; padding: 30px 48px; border: 6px solid #d8d8d8; border-radius: 26px; background: #000; outline: 5px solid #000; }
 .g-library { white-space: nowrap; position: absolute; right: 22px; top: 16px; width: 290px; height: 99px; padding: 0 22px 0 88px; background: url(icons/ui_challenge.png) center / 100% 100%; display: grid; place-items: center; font-size: 38px; font-weight: 600; text-shadow: 3px 3px 0 #000, 0 0 5px #000; }
+/* Navi: two wide tabs, section headers left in Japanese, one English button each */
+.navi h1 { font-size: 66px !important; }
+.navi .g-tabs > * { top: 775px; width: 575px; height: 133px; background-image: url(icons/ui_tab2_off.png); font-size: 58px; }
+.navi .g-tabs > [aria-current] { background-image: url(icons/ui_tab2_on.png); }
+.navi .g-tabs > :nth-child(1) { left: 93px; } .navi .g-tabs > :nth-child(2) { left: 768px; }
+.navi .g-list { top: 943px; height: 1533px; padding: 80px 0 44px; }
+.navi .g-bar { top: 576px; height: 1854px; }
+.navi .g-fade { display: none; }
+.navi .g-sec { width: 1385px; margin: 0 0 41px; padding: 0; }
+.navi .g-sec:last-child { margin-bottom: 0; }
+.navi .g-sec h2 { display: none; }
+.navi.collect .g-tabs > * { top: 595px; } .navi.collect .g-list { top: 746px; height: 1730px; padding-top: 97px; }
+.n-total { position: absolute; left: 318px; top: 628px; width: 590px; margin: 0; text-align: center; font-size: 50px; line-height: 72px; text-shadow: 3px 3px 0 #000; }
+.n-icon { position: absolute; width: 260px; text-align: center; color: #fff; font-weight: 700; text-decoration: none; -webkit-text-stroke: 9px #1c1c1c; paint-order: stroke fill; }
+.n-collect { left: 905px; top: 392px; height: 152px; padding-top: 48px; font-size: 41px; line-height: 44px; color: #d9ff9e; }
+.n-ranking { left: 1148px; top: 482px; font-size: 50px; line-height: 58px; color: #ffe9b0; }
+.n-head { display: block; width: 1380px; height: 93px; }
+.n-row { position: relative; margin: 22px 0 0 42px; width: 1342px; height: 257px; background: url(icons/navi_bar.png) 0 0 / 100% 100%; }
+.n-row.plain { background-image: url(icons/navi_bar2.png); }
+.n-row > img { position: absolute; left: 1127px; top: 48px; width: 205px; height: 199px; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px); }
+.n-row.plain > img { left: 1134px; width: 191px; height: 187px; clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 34px), calc(100% - 34px) 100%, 34px 100%, 0 calc(100% - 34px), 0 12px); }
+.n-row b { position: absolute; left: 106px; top: 52px; width: 1000px; line-height: 126px; font-size: 62px; font-weight: 600; text-shadow: 4px 4px 0 #000; white-space: nowrap; }
+.n-row span { position: absolute; top: 184px; line-height: 56px; font-size: 44px; text-shadow: 3px 3px 0 #000; }
+.n-row i { font-style: normal; }
+.n-left { right: 262px; } .n-luck { left: 94px; }
+.n-luck i { color: #2be02b; font-weight: 700; padding-left: 46px; background: url(icons/ui_clover.png) 0 50% / 42px no-repeat; }
+.g-html .n-orbs { position: absolute; right: 86px; top: 0; font-size: 48px; line-height: 88px; text-shadow: 3px 3px 0 #000; }
+/* Ranking: two areas, each switched by its own blue button (part of the picture) */
+.navi.ranking .g-list { top: 587px; height: 1889px; padding: 0; overflow: hidden; }
+.navi.ranking .g-bar { display: none; }
+.navi.ranking .n-collect { left: 1148px; }
+.navi.ranking .g-sec { width: 1440px; margin: 0; }
+/* our own notes on a Navi screen: a yellow-outlined box */
+.n-note { width: 1230px; margin: 30px auto 0; padding: 22px 44px; background: rgba(0, 0, 0, .88); border: 4px solid var(--badge); border-radius: 24px; }
+.n-note p { font-size: 56px; text-align: center; }
+.g-html .n-key { display: flex; align-items: center; gap: 36px; min-height: 130px; font-size: 56px; white-space: nowrap; } .n-key img { width: 120px; }
+.g-area { position: relative; } .g-area img { display: block; width: 1440px; height: 773px; } .g-sec + .g-sec .g-area img { height: 630px; }
+.g-area h3 { position: absolute; left: 52px; top: 108px; margin: 0; font-size: 56px; line-height: 80px; font-weight: 600; text-shadow: 4px 4px 0 #000; }
+#game .g-area button { position: absolute; left: 1222px; top: 84px; width: 138px; height: 112px; border-radius: 22px; }
+#game .g-area button:hover { box-shadow: 0 0 0 5px var(--hi); }
+.g-sec + .g-sec .g-area h3 { top: 39px; } #game .g-sec + .g-sec .g-area button { top: 12px; }
+.g-area.found { box-shadow: inset 0 0 0 6px var(--hi); } .g-area.found img { position: relative; z-index: -1; }
 /* its popups (Change buttons and ?) */
 .g-dim { position: absolute; left: 0; top: 580px; width: 1440px; height: 1896px; background: rgba(0, 0, 0, .55); }
 .g-popup { position: absolute; left: 720px; top: 1524px; transform: translate(-50%, -50%); width: 1184px; padding: 0 42px 74px; background: linear-gradient(#2a3563, #272a50); --cut: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px); clip-path: var(--cut); }
@@ -232,7 +274,13 @@ body.slide.columns #svg, body.slide.columns .g-bar, body.slide.columns .g-fade, 
 body.slide.columns #page { display: block; padding: 12px 0; }
 body.slide.columns #game { width: 4155px; height: auto; }
 body.slide.columns .g-tabs { position: relative; height: 170px; }
-body.slide.columns .g-tabs a { top: 0; margin-left: 1350px; }
+body.slide.columns .g-tabs > * { top: 0; margin-left: 1350px; }
 body.slide.columns .g-list { position: static; width: auto; height: auto; padding: 0; overflow: visible; columns: 3; column-gap: 30px; }
 body.slide.columns .g-sec { break-inside: avoid; margin-left: 0; }
 body.slide.columns .g-example { position: static; margin-bottom: 30px; }
+body.slide.columns .g-extra { display: none; }
+body.slide.columns #game.navi { width: 4215px; }
+body.slide.columns .navi .g-list { padding: 0; }
+body.slide.columns .navi .g-tabs > :nth-child(1) { margin-left: 1387px; } body.slide.columns .navi .g-tabs > :nth-child(2) { margin-left: 1337px; }
+body.slide.columns #game.ranking { width: 2910px; }
+body.slide.columns .ranking .g-list { columns: 2; padding: 0; }

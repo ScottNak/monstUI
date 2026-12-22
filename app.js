@@ -150,7 +150,7 @@
     if (!isList()) return;
     const own = page.list ? id : page.parent, L = PAGES[own].list,   // a popup shows its parent's list behind it
       tabs = el('nav', { class: 'g-tabs' }), box = el('div', { class: 'g-list', tabindex: 0, 'aria-label': page.title }), bar = el('div', { class: 'g-bar' });
-    for (const [label, to] of L.tabs || []) tabs.append(el('a', to === own ? { href: '#' + to, 'aria-current': 'page' } : { href: '#' + to }, label));
+    for (const [label, to] of L.tabs || []) tabs.append(el(to ? 'a' : 'span', !to ? {} : to === own ? { href: '#' + to, 'aria-current': 'page' } : { href: '#' + to }, label));
     let n = 0;
     for (const sec of L.sections) {
       const S = el('section', { class: 'g-sec' });
@@ -158,13 +158,19 @@
       if (sec.help) S.append(el('a', { class: 'g-help', href: '#' + sec.help, 'aria-label': PAGES[sec.help].title }));
       if (sec.library) S.append(el('span', { class: 'g-library' }, 'To Library'));
       if (sec.html) S.append(el('div', { class: 'g-html', 'data-n': ++n }, sec.html));
+      if (sec.areas) {
+        ++n;
+        if (document.body.classList.contains('slide')) for (const a of sec.areas) S.append(gameArea({ areas: [a] }, n));   // a slide shows every version
+        else S.append(gameArea(sec, n));
+      }
       for (const r of sec.rows || []) S.append(gameRow(r, ++n));
       box.append(S);
     }
-    game.classList.toggle('notabs', !L.tabs);
+    game.className = [L.tabs ? '' : 'notabs', L.skin || ''].join(' ');
     if (L.example) game.append(el('p', { class: 'g-example' }, L.example));
+    if (L.extra) game.append(el('div', { class: 'g-extra' }, L.extra));
     game.append(el('h1', {}, L.title), tabs, box, el('div', { class: 'g-fade' }), el('div', { class: 'g-bubble' }), bar);
-    for (const S of box.children) S.prepend(frame(S.offsetWidth, S.offsetHeight));
+    if (!L.skin) for (const S of box.children) S.prepend(frame(S.offsetWidth, S.offsetHeight));
     // the scroll bar on the right, which can be dragged
     const move = () => { const t = bar.clientHeight - bar.firstChild.offsetHeight, m = box.scrollHeight - box.clientHeight; bar.firstChild.style.top = t * box.scrollTop / m + 'px'; };
     const thumb = el('div', {}, '<span>▲</span><i></i><span>▼</span>'); bar.append(thumb);
@@ -227,6 +233,14 @@
     save.addEventListener('click', () => { draft.forEach((b, i) => Object.assign(p.boxes[i], { on: b.on, sel: b.sel })); close(); });
     cancel.addEventListener('click', close); changed(); foot.append(save, cancel);
     return P;
+  }
+  // one part of the screen with a blue button that switches it between versions
+  function gameArea(sec, n) {
+    const A = el('div', { class: 'g-area', 'data-n': n }), img = el('img', { alt: '' }), h = el('h3'), b = el('button', { type: 'button' });
+    const paint = () => { const [name, src] = sec.areas[sec.sel || 0]; img.src = src; h.textContent = name; b.setAttribute('aria-label', 'Switch from ' + name); };
+    b.addEventListener('click', () => { sec.sel = ((sec.sel || 0) + 1) % sec.areas.length; paint(); });
+    paint(); A.append(img, h, b);
+    return A;
   }
   function gameRow(r, n) {
     const R = el('div', { class: 'g-row', 'data-n': n }), notes = r.notes && el('ul', {}, r.notes.map(t => `<li>${t}</li>`).join(''));
@@ -369,7 +383,7 @@
     if (hit) a.append(el('span', { class: 'where' }, PAGES[p].title));
     return a;
   }
-  const rowsOf = p => (PAGES[p].list ? PAGES[p].list.sections : []).flatMap(sec => sec.html ? [{ text: sec.title, find: plain(sec.html) }] : sec.rows.map(r => ({ ...r, sec: sec.title })));   // a list page's rows, for the search
+  const rowsOf = p => (PAGES[p].list ? PAGES[p].list.sections : []).flatMap(sec => sec.areas ? [{ text: sec.title, find: sec.areas.map(a => a[0]).join(' ') }] : sec.html ? [{ text: sec.title, find: plain(sec.html) }] : sec.rows.map(r => ({ ...r, sec: sec.title })));   // a list page's rows, for the search
   function renderList() {
     list.replaceChildren();
     const q = search.value.trim().toLowerCase();

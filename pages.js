@@ -10,8 +10,9 @@
 //   overlay ({ title, html } shown in a box over the page when the item is tapped, for info with no screen of its own; adds a button labeled
 //   button, default Open).
 // A list page (the Options tabs) has list instead of items: the game's scrolling settings list redrawn in English, working like the game's, with no explanations.
-//   list: title, optional tabs ([label, page] pairs), optional example (a line above the game's header, for content that changes), sections.
-//   A section: title, rows (or html, for a panel that isn't a list of settings), optional library: true (the To Library button), optional help (an overlay, on its ? button).
+//   list: title, optional tabs ([label, page] pairs), optional example (a line above the game's header), sections;
+//   optional skin (a class for a screen with its own look, e.g. navi) and extra (HTML drawn over the header). A tab without a page is [label].
+//   A section: title, rows (or html, for a panel that isn't a list of settings), or areas ([header, picture] pairs that the area's blue button switches between), optional library: true (the To Library button), optional help (an overlay, on its ? button).
 //   A row: text, and on (a toggle; its starting state), to (a Change button opening that popup page, whose settings are summed up under the text),
 //   notes (bullet lines), volume (slider names) or choices (button names) with sel (the selected one).
 // A popup page of a list page has popup instead of items, drawn over its parent's list. title, and either
@@ -38,6 +39,13 @@ const notifyPage = (quest, note, start = true, end = 'ends', as = 'Ends') => ({
 // Lucky Mons: a grid of portraits (icons/lucky_<n>.png; the most luck owned stays in Japanese, with 極 explained on the Max Luck Mons Owned line), and the two halves of a week.
 const luckyGrid = mons => `<div class="g-mons">${mons.map(n => `<img src="icons/lucky_${n}.png" alt="">`).join('')}</div>`;
 const LUCKY_FIRST = [1, 2, 3, 4], LUCKY_SECOND = [5, 6, 7, 8];
+// Navi: each section keeps its Japanese header (icons/navi_h_<id>.png, cut from the game) over one button with the section's English name. orbs: the header's count, the one part of it in English.
+const naviRow = (id, name, orbs, left) => ({ title: name, html: `<img class="n-head" src="icons/navi_h_${id}.png" alt=""><p class="n-orbs">Earnable Orbs: ${orbs}</p><div class="n-row"><img src="icons/navi_${id}.png" alt=""><b>${name}</b>${left ? `<span class="n-left">${left} left</span>` : ''}</div>` });
+const collectRow = (id, name, luck) => ({ title: name, html: `<img class="n-head" src="icons/navi_h_${id}.png" alt=""><div class="n-row plain"><img src="icons/navi_${id}.png" alt=""><b>${name}</b><span class="n-luck">Highest Luck Owned: <i>${luck}</i></span><span class="n-left">3 hours left</span></div>` });
+const NAVI = {
+  title: 'Striker Navi', skin: 'navi', tabs: [['Limited Time', 'navi'], ['Regular', 'navi-regular']],
+  extra: '<p class="n-total">Orbs You Can Earn Now</p><a class="n-icon n-collect" href="#navi-collect">Collect<br>Mons &amp; Mats</a><a class="n-icon n-ranking" href="#navi-ranking">Ranking</a>',
+};
 const OPTION_TABS = [['Basic', 'options-basic'], ['Quest', 'options-quest'], ['Notifications', 'options-notifications']];
 
 window.SITE = {
@@ -46,7 +54,7 @@ window.SITE = {
   // The game's tab bar, at the bottom of every screenshot: always lit, and each tab with a page opens it from any page.
   // badges: the ! circles on the Shop and Striker tabs, which stick out above the bar (lit too, so they aren't cut off).
   tabbar: { top: 2476, badges: [{ c: [683, 2498, 31] }, { c: [1392, 2498, 31] }], tabs: [{ label: 'Home', to: 'home', r: [0, 2476, 240, 2825, 0] }] },
-  menu: ['home', 'gacha-ridora-lab', 'increase-limit', 'generate-screen', 'generate-screen-perk', 'monspot', 'monspot-japan', 'training-status', 'speed-up', 'spot', 'change-powers', 'shortcut-settings', 'lucky-mons', 'more-options', 'options-basic', 'options-quest', 'host-settings', 'collab-help', 'options-notifications', 'notify-tower-of-champions', 'notify-abyss', 'notify-abyss-depths', 'notify-uncharted-caves', 'notify-zetsu-tournament', 'notify-castle', 'notify-mausoleum', 'data-backup', 'backup'],
+  menu: ['home', 'gacha-ridora-lab', 'increase-limit', 'generate-screen', 'generate-screen-perk', 'monspot', 'monspot-japan', 'training-status', 'speed-up', 'spot', 'change-powers', 'shortcut-settings', 'lucky-mons', 'navi', 'navi-regular', 'navi-collect', 'navi-ranking', 'more-options', 'options-basic', 'options-quest', 'host-settings', 'collab-help', 'options-notifications', 'notify-tower-of-champions', 'notify-abyss', 'notify-abyss-depths', 'notify-uncharted-caves', 'notify-zetsu-tournament', 'notify-castle', 'notify-mausoleum', 'data-backup', 'backup'],
   pages: {
     'home': {
       title: 'Home Screen', ver: '33.2', badge: 'A', parent: null, shot: 'screens/home.png',
@@ -63,7 +71,7 @@ window.SITE = {
         { n: 8, name: 'Shortcut', at: [614, 1974], tap: { c: [880, 1980, 58] }, lit: [{ p: [[937, 1966], [930, 1950], [917, 1935], [902, 1926], [887, 1922], [873, 1922], [858, 1926], [843, 1935], [831, 1948], [800, 1937], [700, 1935], [606, 1953], [567, 1982], [544, 2019], [542, 2029], [548, 2054], [577, 2079], [585, 2083], [700, 2089], [855, 2080], [863, 2075], [891, 2037], [910, 2030], [928, 2013], [938, 1989]] }], to: 'shortcut-settings' },
         { n: 9, name: 'Quest', at: [500, 2030], lit: [{ p: [[558, 1945], [525, 1977], [497, 2016], [478, 2056], [465, 2107], [463, 2161], [469, 2202], [478, 2232], [487, 2252], [487, 2273], [522, 2348], [521, 2366], [490, 2406], [495, 2408], [944, 2407], [946, 2405], [926, 2369], [921, 2355], [948, 2310], [948, 2254], [963, 2217], [970, 2187], [973, 2161], [973, 2127], [967, 2086], [958, 2056], [943, 2023], [917, 1984], [878, 1945], [839, 1919], [793, 1900], [745, 1890], [691, 1890], [643, 1900], [597, 1919]] }] },
         { n: 10, name: 'Lucky Mons', at: [1009, 1930], lit: [{ r: [988, 1911, 1190, 2163, 22] }], to: 'lucky-mons' },
-        { n: 11, name: 'Navi', at: [1234, 1930], lit: [{ r: [1209, 1911, 1421, 2163, 22] }] },
+        { n: 11, name: 'Navi', at: [1234, 1930], lit: [{ r: [1209, 1911, 1421, 2163, 22] }], to: 'navi' },
         { n: 12, name: 'Missions', at: [46, 2226], lit: [{ p:[[17,2284],[16,2317],[22,2343],[33,2365],[57,2391],[80,2405],[102,2412],[153,2414],[166,2428],[179,2435],[360,2435],[368,2432],[374,2426],[378,2414],[482,2414],[500,2403],[522,2364],[522,2350],[446,2219],[429,2201],[405,2195],[115,2195],[102,2197],[80,2204],[65,2212],[39,2236],[24,2261]] }] },
         { n: 13, name: 'Join Co-Op', at: [1020, 2215], lit: [{ p: [[922, 2355], [922, 2359], [947, 2405], [955, 2410], [1281, 2410], [1281, 2297], [1284, 2291], [1295, 2282], [1322, 2281], [1303, 2266], [1292, 2248], [1289, 2237], [1290, 2212], [1297, 2196], [1016, 2197]] }] },
         { n: 14, name: 'Co-Op Filter', text: 'When active, tap the quest in the lower-right square to reselect the quest to search for. Tap the filter icon to disable filtering for that specific quest.', at: [1284, 2198], lit: [{ p: [[1334, 2169], [1321, 2174], [1305, 2187], [1297, 2198], [1291, 2213], [1290, 2236], [1294, 2250], [1305, 2267], [1323, 2281], [1295, 2283], [1285, 2291], [1282, 2297], [1282, 2416], [1291, 2428], [1299, 2431], [1411, 2430], [1421, 2422], [1424, 2416], [1424, 2297], [1421, 2291], [1411, 2283], [1377, 2281], [1395, 2267], [1406, 2250], [1410, 2236], [1409, 2213], [1399, 2192], [1379, 2174], [1357, 2167]] }] },
@@ -228,6 +236,48 @@ window.SITE = {
       },
       items: [],
       taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
+    },
+    'navi': {
+      title: 'Navi (Limited Time)', ver: '33.2', parent: 'home', shot: 'screens/navi.png',
+      list: { ...NAVI, sections: [
+        naviRow('tower', 'Tower of Champions', 66, '3 days'),
+        naviRow('caves', 'Uncharted Caves', 10, '7 days'),
+        naviRow('sacred', 'Sacred Beasts', 5, '9 days'),
+        { title: 'Limited Time Note', html: '<div class="n-note"><p>Will change depending on time</p></div>' },
+      ] },
+      items: [], taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
+    },
+    'navi-regular': {
+      title: 'Navi (Regular)', ver: '33.2', parent: 'home', shot: 'screens/navi.png',
+      list: { ...NAVI, sections: [
+        naviRow('event', 'Event Quests', 26),
+        naviRow('normal', 'Normal Quests', 180),
+        naviRow('evo', 'Evo Mats Quests', 4),
+        naviRow('library', 'Library', 1109),
+        naviRow('guardian', 'Guardian Beast', 74),
+        naviRow('prologue', 'Tower of Champions: Prologue', 40),
+      ] },
+      items: [], taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
+    },
+    'navi-collect': {
+      title: 'Collect Mons & Mats', ver: '33.2', parent: 'navi', shot: 'screens/navi_collect.png',
+      list: { title: 'Striker Navi', skin: 'navi collect', tabs: [['Event Quests', 'navi-collect'], ['Library']],
+        extra: '<a class="n-icon n-ranking" href="#navi-ranking">Ranking</a>', sections: [
+        collectRow('mons', 'Collect Mons', 6),
+        collectRow('zetsu', 'Collect Zetsu-difficulty Mons', 16),
+        { title: 'Library Tab', html: '<div class="n-note"><p>The Library tab has the exact same format</p></div>' },
+      ] },
+      items: [], taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
+    },
+    'navi-ranking': {
+      title: 'Ranking', ver: '33.2', parent: 'navi', shot: 'screens/navi_ranking.png',
+      list: { title: 'Striker Navi', skin: 'navi ranking', example: 'Example from Dec 22',
+        extra: '<a class="n-icon n-collect" href="#navi-collect">Collect<br>Mons &amp; Mats</a>', sections: [
+        { title: 'Popular Mons', areas: [['Popular Mons: Premium Gacha', 'icons/ranking_popular_gacha.png'], ['Popular Mons: Non-Gacha Mons', 'icons/ranking_popular_other.png']] },
+        { title: 'Trending Mons', areas: [['Trending Mons: Premium Gacha', 'icons/ranking_trending_gacha.png'], ['Trending Mons: Non-Gacha Mons', 'icons/ranking_trending_other.png']] },
+        { title: 'Green !', html: '<div class="n-note"><p class="n-key"><img src="icons/ranking_evo.png" alt="Green !"> Owned, but in a different evo form</p></div>' },
+      ] },
+      items: [], taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
     },
     'more-options': {
       title: 'More Options', ver: '33.0', parent: 'home', shot: 'screens/more_options.png', view: [14, 712, 1426, 2158],
