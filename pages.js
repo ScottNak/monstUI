@@ -12,7 +12,9 @@
 // A list page (the Options tabs) has list instead of items: the game's scrolling settings list redrawn in English, working like the game's, with no explanations.
 //   list: title, optional tabs ([label, page] pairs), optional example (a line above the game's header), sections;
 //   optional skin (a class for a screen with its own look, e.g. navi) and extra (HTML drawn over the header). A tab without a page is [label].
-//   A section: title, rows (or html, for a panel that isn't a list of settings), or areas ([header, picture] pairs that the area's blue button switches between), optional library: true (the To Library button), optional help (an overlay, on its ? button).
+//   optional levels (names): buttons at the top show only the sections with that level.
+//   optional wide: true: on a wide window its sections sit side by side with the game's header at the top left (style.css lays them out).
+//   A section: title, optional level, rows (or html, for a panel that isn't a list of settings), or areas ([header, picture] pairs that the area's blue button switches between), optional library: true (the To Library button), optional help (an overlay, on its ? button).
 //   A row: text, and on (a toggle; its starting state), to (a Change button opening that popup page, whose settings are summed up under the text),
 //   notes (bullet lines), volume (slider names) or choices (button names) with sel (the selected one).
 // A popup page of a list page has popup instead of items, drawn over its parent's list. title, and either
@@ -46,6 +48,18 @@ const NAVI = {
   title: 'Striker Navi', skin: 'navi', tabs: [['Limited Time', 'navi'], ['Regular', 'navi-regular']],
   extra: '<p class="n-total">Orbs You Can Earn Now</p><a class="n-icon n-collect" href="#navi-collect">Collect<br>Mons &amp; Mats</a><a class="n-icon n-ranking" href="#navi-ranking">Ranking</a>',
 };
+// Missions: one step = its header, the red complete-all bar and its numbered missions, [text, reward icon (icons/rw_<name>.png), count] each.
+// Step Up shows one level at a time, all of its steps together (the game shows only the step you're on).
+const reward = (icon, count) => `<span class="m-tile"><img src="icons/rw_${icon}.png" alt=""><i>${count}</i></span>`;
+const ORBS = ['orb', '×5'], GACHA = ['gacha', '×1'];
+const missionStep = (level, step, first, prize, missions) => ({ title: `${level} Step ${step}`, level, html:
+  `<p class="m-step">${level}: Step ${step}</p><div class="m-all"><p>Complete All Step ${step} Missions</p><b>0/${missions.length}</b>${reward(...prize)}</div>`
+  + missions.map(([text, icon, count], i) => `<div class="m-row"><b>${first + i}</b><p>${text}</p>${reward(icon, count)}<span class="m-hint">Hint</span></div>`).join('') });
+// Regular: one example card per kind of mission, exactly as in the game (icons/mis_c_<id>.png), with the English under its Japanese line (X for the part that changes; head: beside its yellow heading, times: for the repeat count) and our note on how the kind works below it.
+const missionCard = (id, name, text, note, { head, times } = {}) => ({ title: name, html:
+  `<div class="m-card"><img src="icons/mis_c_${id}.png" alt="">${head ? `<h4 class="${id}">${head}</h4>` : ''}<p>${text}</p>${times ? `<span>${times}</span>` : ''}</div><div class="n-note"><p>${note}</p></div>` });
+const MISSION_TABS = [['Step Up', 'missions'], ['Regular', 'missions-regular'], ['Recurring'], ['Limited Time']];
+const MISSION_EXTRA = '<span class="n-icon m-zetsu">Zetsu<br>Records</span><span class="n-icon m-record">Strike<br>Record</span><span class="m-active">Active</span>';
 const OPTION_TABS = [['Basic', 'options-basic'], ['Quest', 'options-quest'], ['Notifications', 'options-notifications']];
 
 window.SITE = {
@@ -54,7 +68,7 @@ window.SITE = {
   // The game's tab bar, at the bottom of every screenshot: always lit, and each tab with a page opens it from any page.
   // badges: the ! circles on the Shop and Striker tabs, which stick out above the bar (lit too, so they aren't cut off).
   tabbar: { top: 2476, badges: [{ c: [683, 2498, 31] }, { c: [1392, 2498, 31] }], tabs: [{ label: 'Home', to: 'home', r: [0, 2476, 240, 2825, 0] }] },
-  menu: ['home', 'gacha-ridora-lab', 'increase-limit', 'generate-screen', 'generate-screen-perk', 'monspot', 'monspot-japan', 'training-status', 'speed-up', 'spot', 'change-powers', 'shortcut-settings', 'lucky-mons', 'navi', 'navi-regular', 'navi-collect', 'navi-ranking', 'more-options', 'options-basic', 'options-quest', 'host-settings', 'collab-help', 'options-notifications', 'notify-tower-of-champions', 'notify-abyss', 'notify-abyss-depths', 'notify-uncharted-caves', 'notify-zetsu-tournament', 'notify-castle', 'notify-mausoleum', 'data-backup', 'backup'],
+  menu: ['home', 'gacha-ridora-lab', 'increase-limit', 'generate-screen', 'generate-screen-perk', 'monspot', 'monspot-japan', 'training-status', 'speed-up', 'spot', 'change-powers', 'shortcut-settings', 'lucky-mons', 'navi', 'navi-regular', 'navi-collect', 'navi-ranking', 'missions', 'missions-regular', 'more-options', 'options-basic', 'options-quest', 'host-settings', 'collab-help', 'options-notifications', 'notify-tower-of-champions', 'notify-abyss', 'notify-abyss-depths', 'notify-uncharted-caves', 'notify-zetsu-tournament', 'notify-castle', 'notify-mausoleum', 'data-backup', 'backup'],
   pages: {
     'home': {
       title: 'Home Screen', ver: '33.2', badge: 'A', parent: null, shot: 'screens/home.png',
@@ -72,7 +86,7 @@ window.SITE = {
         { n: 9, name: 'Quest', at: [500, 2030], lit: [{ p: [[558, 1945], [525, 1977], [497, 2016], [478, 2056], [465, 2107], [463, 2161], [469, 2202], [478, 2232], [487, 2252], [487, 2273], [522, 2348], [521, 2366], [490, 2406], [495, 2408], [944, 2407], [946, 2405], [926, 2369], [921, 2355], [948, 2310], [948, 2254], [963, 2217], [970, 2187], [973, 2161], [973, 2127], [967, 2086], [958, 2056], [943, 2023], [917, 1984], [878, 1945], [839, 1919], [793, 1900], [745, 1890], [691, 1890], [643, 1900], [597, 1919]] }] },
         { n: 10, name: 'Lucky Mons', at: [1009, 1930], lit: [{ r: [988, 1911, 1190, 2163, 22] }], to: 'lucky-mons' },
         { n: 11, name: 'Navi', at: [1234, 1930], lit: [{ r: [1209, 1911, 1421, 2163, 22] }], to: 'navi' },
-        { n: 12, name: 'Missions', at: [46, 2226], lit: [{ p:[[17,2284],[16,2317],[22,2343],[33,2365],[57,2391],[80,2405],[102,2412],[153,2414],[166,2428],[179,2435],[360,2435],[368,2432],[374,2426],[378,2414],[482,2414],[500,2403],[522,2364],[522,2350],[446,2219],[429,2201],[405,2195],[115,2195],[102,2197],[80,2204],[65,2212],[39,2236],[24,2261]] }] },
+        { n: 12, name: 'Missions', at: [46, 2226], lit: [{ p:[[17,2284],[16,2317],[22,2343],[33,2365],[57,2391],[80,2405],[102,2412],[153,2414],[166,2428],[179,2435],[360,2435],[368,2432],[374,2426],[378,2414],[482,2414],[500,2403],[522,2364],[522,2350],[446,2219],[429,2201],[405,2195],[115,2195],[102,2197],[80,2204],[65,2212],[39,2236],[24,2261]] }], to: 'missions' },
         { n: 13, name: 'Join Co-Op', at: [1020, 2215], lit: [{ p: [[922, 2355], [922, 2359], [947, 2405], [955, 2410], [1281, 2410], [1281, 2297], [1284, 2291], [1295, 2282], [1322, 2281], [1303, 2266], [1292, 2248], [1289, 2237], [1290, 2212], [1297, 2196], [1016, 2197]] }] },
         { n: 14, name: 'Co-Op Filter', text: 'When active, tap the quest in the lower-right square to reselect the quest to search for. Tap the filter icon to disable filtering for that specific quest.', at: [1284, 2198], lit: [{ p: [[1334, 2169], [1321, 2174], [1305, 2187], [1297, 2198], [1291, 2213], [1290, 2236], [1294, 2250], [1305, 2267], [1323, 2281], [1295, 2283], [1285, 2291], [1282, 2297], [1282, 2416], [1291, 2428], [1299, 2431], [1411, 2430], [1421, 2422], [1424, 2416], [1424, 2297], [1421, 2291], [1411, 2283], [1377, 2281], [1395, 2267], [1406, 2250], [1410, 2236], [1409, 2213], [1399, 2192], [1379, 2174], [1357, 2167]] }] },
       ],
@@ -255,7 +269,7 @@ window.SITE = {
         naviRow('evo', 'Evo Mats Quests', 4),
         naviRow('library', 'Library', 1109),
         naviRow('guardian', 'Guardian Beast', 74),
-        naviRow('prologue', 'Tower of Champions: Prologue', 40),
+        naviRow('prologue', 'Tower of Champions Beginnings', 40),
       ] },
       items: [], taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
     },
@@ -276,6 +290,84 @@ window.SITE = {
         { title: 'Popular Mons', areas: [['Popular Mons: Premium Gacha', 'icons/ranking_popular_gacha.png'], ['Popular Mons: Non-Gacha Mons', 'icons/ranking_popular_other.png']] },
         { title: 'Trending Mons', areas: [['Trending Mons: Premium Gacha', 'icons/ranking_trending_gacha.png'], ['Trending Mons: Non-Gacha Mons', 'icons/ranking_trending_other.png']] },
         { title: 'Green !', html: '<div class="n-note"><p class="n-key"><img src="icons/ranking_evo.png" alt="Green !"> Owned, but in a different evo form</p></div>' },
+      ] },
+      items: [], taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
+    },
+    'missions': {
+      title: 'Missions (Step Up)', ver: '33.2', parent: 'home', shot: 'screens/missions.png',
+      list: { title: 'Step Up Missions', skin: 'missions stepup', tabs: MISSION_TABS, extra: MISSION_EXTRA, wide: true, levels: ['Beginner', 'Mid-Level', 'High-Level'], sections: [
+        { title: 'Step Up Note', html: '<div class="n-note"><p>This tab will go away if you have completed all missions</p></div>' },
+        missionStep('Beginner', 1, 1, ORBS, [
+          ['Have 1 Max Level ★6 Mon', 'orb', '×1'],
+          ['Change your Friend Monster', 'orb', '×1'],
+          ['Clear a Normal Quest', 'orb', '×1'],
+          ['Clear an Evo Mats Quest', 'orb', '×1'],
+          ['Clear 5 Normal Quests', 'orb', '×1'],
+        ]),
+        missionStep('Beginner', 2, 6, ORBS, [
+          ['Clear a quest with a Max Luck Mon in the first slot of your team', 'orb', '×1'],
+          ['Have 3 Max Level ★6 Mons', 'orb', '×1'],
+          ['Clear a Goku (極) Quest', 'orb', '×1'],
+          ['Reach Rank 40', 'orb', '×1'],
+          ['Login for 2 days', 'orb', '×1'],
+        ]),
+        missionStep('Beginner', 3, 11, GACHA, [
+          ['Clear a quest in Co-Op', 'orb', '×1'],
+          ['Clear Co-Op quests with 5 new friends', 'orb', '×1'],
+          ['Clear 3 Kyuukyoku (究極) Quests', 'orb', '×1'],
+          ['Have 3 Mons with 10+ Luck', 'orb', '×1'],
+          ['Collect 60 Orbs', 'orb', '×1'],
+        ]),
+        missionStep('Mid-Level', 1, 1, ORBS, [
+          ['Have 1 Max Luck Mon', 'sharls', '×10'],
+          ['Clear 5 Kyuukyoku (究極) Quests', 'staminamin', '×3'],
+          ['Clear a Geki-Kyuukyoku (激究極) Quest', 'turtles', '×25 each'],
+          ['Clear 3 Evo Mats Quests', 'levelscroll', '×1'],
+        ]),
+        missionStep('Mid-Level', 2, 5, ORBS, [
+          ['Clear 10 Kyuukyoku (究極) Quests', 'continuemin', '×3'],
+          ['Reach Rank 60', 'evomats', '×60 each'],
+          ['Clear 5 Geki-Kyuukyoku (激究極) Quests', 'biscuit', '×1'],
+          ['Login for 5 days', 'travelbell', '×1'],
+        ]),
+        missionStep('Mid-Level', 3, 9, GACHA, [
+          ['Have 2 Max Luck Mons', 'wakuwakumin', '×3'],
+          ['Clear Floor 5 in Tower of Champions Beginnings', 'turtles', '×25 each'],
+          ['Clear 10 Geki-Kyuukyoku (激究極) Quests', 'morling', '×20 each'],
+          ['Login for 7 days', 'typescroll', '×1'],
+        ]),
+        missionStep('High-Level', 1, 1, ORBS, [
+          ['Clear 15 Geki-Kyuukyoku (激究極) Quests', 'sharls', '×10'],
+          ['Clear a Chouzetsu (超絶) or higher Quest', 'dragongem', '×10 each'],
+          ['Clear Floor 10 in Tower of Champions Beginnings', 'berryscroll', '×1'],
+          ['Login for 9 days', 'eraberu', '×1'],
+        ]),
+        missionStep('High-Level', 2, 5, ORBS, [
+          ['Have 3 Max Luck Mons', 'staminamin', '×3'],
+          ['Reach Rank 100', 'morling', '×20 each'],
+          ['Clear Floor 15 in Tower of Champions Beginnings', 'miraclemin', '×1'],
+          ['Login for 12 days', 'stick', '×1'],
+        ]),
+        missionStep('High-Level', 3, 9, GACHA, [
+          ['Have 5 Max Luck Mons', 'continuemin', '×3'],
+          ['Clear 3 Chouzetsu (超絶) or higher Quests', 'wakuwakumin', '×3'],
+          ['Clear All of Tower of Champions Beginnings', 'shinevo', '×50'],
+          ['Login for 14 days', 'connect', '×1'],
+        ]),
+      ] },
+      items: [], taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
+    },
+    'missions-regular': {
+      title: 'Missions (Regular)', ver: '33.2', parent: 'home', shot: 'screens/missions_regular.png',
+      list: { title: 'Missions', skin: 'missions regular', tabs: MISSION_TABS, extra: MISSION_EXTRA + '<span class="m-claim">Claim All</span>', wide: true, sections: [
+        missionCard('rank', 'Rank Missions', 'Reach Rank X', 'Free ★6 Gacha every 100 ranks, starting at Rank 200. Every 500 ranks is a guaranteed Limited ★6 instead', { head: 'Rank Missions' }),
+        missionCard('stamina', 'Spend Stamina', 'Spend X Stamina', 'Alternates between Orbs and Orb Tickets (10 of each in total). Resets every year with the October update. Only counts Solo or as Co-Op host'),
+        missionCard('play', 'Play Quests', 'Play X Quests', '1 Orb every 1000 plays, 5 Orbs every 10000 plays'),
+        missionCard('clear', 'Clear Quests', 'Clear X Quests', '1 Orb every 1000 clears, 5 Orbs every 10000 clears'),
+        missionCard('login', 'Login Rewards', 'Login for X days total', '10 Orbs every 50 days. 50 Orbs every 365 days'),
+        missionCard('luck', 'Luck Missions', 'Get X to 30 Luck', 'Certain Chou-Kyuukyoku (超究極) Mons, like ピノック, シーラ and ケラート, each give a Super Type Scroll at 30 Luck. Find their quests in the Library'),
+        missionCard('shin', 'Shin Monster Quests', 'Clear Shin Monster Quests', 'There are many other similar ones. Clear a Shin (真) Mon’s Chou-Kyuukyoku (超究極) quest and claim this to unlock its evolution'),
+        missionCard('sticker', 'Sticker Missions', 'Clear X Event Quests', 'There are many other similar ones. Stickers are only for decorating your Boards. Some missions can be repeated', { head: 'Sticker', times: 'X more times available' }),
       ] },
       items: [], taps: [{ back: true, shape: { r: [12, 419, 222, 532, 26] }, label: 'Back' }],
     },

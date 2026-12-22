@@ -53,7 +53,17 @@
       Object.assign(box.style, { width: bw + 'px', height: bh + 'px' });   // the backdrop (see renderShot) fills the box
       Object.assign(svg.style, { left: Math.round(x0 * k) + 'px', top: Math.round(y0 * k) + 'px' });
       svg.setAttribute('width', Math.round(w * k)); svg.setAttribute('height', Math.round(h * k));
+    } else if (isWide()) {
+      // the screenshot shows only the game's header, at the top left; the list goes below it
+      const W = game.offsetWidth, H = game.querySelector('.g-list').offsetTop + game.querySelector('.g-list').offsetHeight - STRIP[0];
+      const k = Math.min(availH / H, availW / W);
+      Object.assign(box.style, { width: Math.floor(W * k) + 'px', height: Math.floor(H * k) + 'px' });
+      svg.style.left = svg.style.top = '';
+      svg.setAttribute('viewBox', `0 ${STRIP[0]} ${SHOT_W} ${STRIP[1] - STRIP[0]}`);
+      svg.setAttribute('width', SHOT_W * k); svg.setAttribute('height', (STRIP[1] - STRIP[0]) * k);
+      game.style.transform = `translateY(${-STRIP[0] * k}px) scale(${k})`;
     } else {
+      svg.setAttribute('viewBox', `${x0} ${y0} ${w} ${h}`);
       box.style.width = box.style.height = '';
       svg.style.left = svg.style.top = '';
       const k = Math.min(availH / h, availW / w);
@@ -62,7 +72,10 @@
     }
   }
 
-  addEventListener('resize', () => page && size());
+  // a list marked wide goes wide when the window is wide enough
+  const STRIP = [120, 713];   // the screenshot rows that hold the game's header (status bar to tabs)
+  function isWide() { return !!(page.list && page.list.wide) && !document.body.classList.contains('slide') && innerWidth > 1000 && innerWidth > innerHeight * 1.2; }
+  addEventListener('resize', () => { if (!page) return; if (isWide() !== game.classList.contains('wide')) renderGame(); size(); });
 
   // ---------- screenshot ----------
   function renderShot() {
@@ -152,7 +165,10 @@
       tabs = el('nav', { class: 'g-tabs' }), box = el('div', { class: 'g-list', tabindex: 0, 'aria-label': page.title }), bar = el('div', { class: 'g-bar' });
     for (const [label, to] of L.tabs || []) tabs.append(el(to ? 'a' : 'span', !to ? {} : to === own ? { href: '#' + to, 'aria-current': 'page' } : { href: '#' + to }, label));
     let n = 0;
+    const levels = !document.body.classList.contains('slide') && L.levels;   // a slide shows every level
+    if (levels) box.append(levelBtns(L));
     for (const sec of L.sections) {
+      if (levels && sec.level && sec.level !== levels[L.sel || 0]) { ++n; continue; }
       const S = el('section', { class: 'g-sec' });
       S.append(el('h2', {}, sec.title));
       if (sec.help) S.append(el('a', { class: 'g-help', href: '#' + sec.help, 'aria-label': PAGES[sec.help].title }));
@@ -166,7 +182,7 @@
       for (const r of sec.rows || []) S.append(gameRow(r, ++n));
       box.append(S);
     }
-    game.className = [L.tabs ? '' : 'notabs', L.skin || ''].join(' ');
+    game.className = [L.tabs ? '' : 'notabs', L.skin || '', isWide() ? 'wide' : ''].join(' ');
     if (L.example) game.append(el('p', { class: 'g-example' }, L.example));
     if (L.extra) game.append(el('div', { class: 'g-extra' }, L.extra));
     game.append(el('h1', {}, L.title), tabs, box, el('div', { class: 'g-fade' }), el('div', { class: 'g-bubble' }), bar);
@@ -186,6 +202,17 @@
     });
     move();
     if (page.popup) { [tabs, box, bar].forEach(e => { e.inert = true; }); game.append(el('div', { class: 'g-dim' }), gamePopup(page.popup)); }
+  }
+  // the buttons that pick which level's sections show
+  function levelBtns(L) {
+    const nav = el('div', { class: 'g-levels', role: 'group', 'aria-label': 'Level' });
+    L.levels.forEach((name, i) => {
+      const b = el('button', { type: 'button', 'aria-pressed': String(i === (L.sel || 0)) }, name);
+      b.addEventListener('click', () => { L.sel = i; renderGame(); size(); game.querySelectorAll('.g-levels button')[i].focus({ preventScroll: true }); });
+      if (i) nav.append(el('span', { 'aria-hidden': 'true' }, '→'));
+      nav.append(b);
+    });
+    return nav;
   }
   const isList = () => !!(page.list || page.popup);
   function toggleBtn(r, R, changed) {
@@ -274,6 +301,8 @@
   }
   // show row n of a list page
   function showRow(n) {
+    const L = PAGES[id].list, sec = L && L.levels && L.sections[n - 1];
+    if (sec && sec.level) { L.sel = L.levels.indexOf(sec.level); renderGame(); size(); }
     game.querySelectorAll('[data-n]').forEach(r => r.classList.toggle('found', r.dataset.n === String(n)));
     const r = game.querySelector('[data-n].found'), box = game.querySelector('.g-list');
     if (r) box.scrollTop = r.offsetTop + r.offsetParent.offsetTop - box.clientHeight / 2 + r.offsetHeight / 2;

@@ -243,6 +243,62 @@ body.slide #panel.cols2 .item { break-inside: avoid; }
 #game .g-area button:hover { box-shadow: 0 0 0 5px var(--hi); }
 .g-sec + .g-sec .g-area h3 { top: 39px; } #game .g-sec + .g-sec .g-area button { top: 12px; }
 .g-area.found { box-shadow: inset 0 0 0 6px var(--hi); } .g-area.found img { position: relative; z-index: -1; }
+/* Missions: four tabs, then banners, step headers, the red complete-all bars and the brown mission rows */
+#game.missions h1 { font-size: 50px; }
+.missions .g-tabs > * { top: 589px; width: 317px; height: 120px; background-image: url(icons/ui_tab4_off.png); font-size: 46px; white-space: nowrap; }
+.missions .g-tabs > [aria-current] { background-image: url(icons/ui_tab4_on.png); }
+.missions .g-tabs > :nth-child(1) { left: 38px; } .missions .g-tabs > :nth-child(2) { left: 387px; } .missions .g-tabs > :nth-child(3) { left: 736px; } .missions .g-tabs > :nth-child(4) { left: 1085px; }
+.missions .g-list { top: 713px; height: 1763px; padding: 70px 0 60px; }
+.missions .g-fade { top: 713px; height: 90px; }
+.missions .g-bar { top: 780px; height: 1650px; }
+.missions .g-sec { width: 1385px; margin: 0 0 56px; padding: 0; } .missions .g-sec:last-child { margin-bottom: 0; }
+.missions .g-sec h2 { display: none; }
+.m-zetsu, .m-record { width: 230px; top: 462px; font-size: 40px; line-height: 40px; }
+.m-zetsu { left: 943px; color: #7fc4ff; } .m-record { left: 1190px; color: #7ff5e4; }
+.missions .g-extra { position: relative; z-index: 1; }
+.m-active { position: absolute; left: 1141px; top: 692px; width: 204px; height: 62px; border: 5px solid #4a2408; border-radius: 26px; background: #fff; color: #e60012; font-size: 40px; font-weight: 700; line-height: 52px; text-align: center; pointer-events: none; }
+.missions .n-note { width: 1300px; margin: 20px auto 0; padding: 22px 20px; } .missions .n-note p { font-size: 47px; white-space: nowrap; }
+.m-step { width: 1380px; height: 93px; padding-left: 52px; background: url(icons/mis_step.png) 0 0 / 100% 100%; font-size: 58px; line-height: 86px; font-weight: 600; text-shadow: 4px 4px 0 #000; }
+.m-all { position: relative; width: 1371px; height: 226px; margin: 36px 0 22px 12px; background: url(icons/mis_all.png); }
+.g-html .m-all p { position: absolute; left: 54px; top: 0; font-size: 50px; line-height: 218px; }
+.m-all b { position: absolute; left: 893px; top: 74px; width: 188px; height: 76px; border-radius: 14px; background: rgba(0, 0, 0, .75); text-align: center; font-size: 50px; line-height: 76px; font-weight: 400; }
+.m-tile { position: absolute; display: grid; place-items: center; border: 6px solid #c9ced6; border-radius: 16px; background: radial-gradient(#1c6bd8, #0a2670 75%); }
+.m-tile img { max-width: 78%; max-height: 78%; margin-bottom: 12px; }
+.m-tile i { position: absolute; left: -20px; right: -20px; bottom: -4px; text-align: center; font-style: normal; font-size: 32px; line-height: 34px; font-weight: 700; -webkit-text-stroke: 7px #000; paint-order: stroke fill; text-shadow: none; white-space: nowrap; }
+.m-all .m-tile { left: 1160px; top: 28px; width: 170px; height: 168px; } .m-all .m-tile img { width: 100px; } .m-all .m-tile i { font-size: 44px; line-height: 46px; }
+.m-row { position: relative; width: 1228px; height: 146px; margin: 0 0 27px 23px; background: url(icons/mis_row.png); }
+.m-row:last-child { margin-bottom: 0; }
+.m-row > b { position: absolute; left: 19px; top: 0; width: 100px; text-align: center; font-size: 42px; line-height: 144px; }
+.g-html .m-row p { position: absolute; left: 134px; top: 0; width: 945px; height: 142px; display: grid; align-items: center; font-size: 47px; line-height: 54px; text-wrap: balance; }
+.m-row .m-tile { left: 1090px; top: 17px; width: 116px; height: 116px; } .m-row .m-tile img { width: 72px; height: 72px; object-fit: contain; }
+.m-hint { position: absolute; left: 1244px; top: 20px; width: 102px; height: 104px; padding-top: 72px; background: url(icons/ui_help.png) 0 0 / 100% 100%; text-align: center; font-size: 38px; line-height: 40px; font-weight: 700; color: #ffe9a0; -webkit-text-stroke: 8px #2b2000; paint-order: stroke fill; text-shadow: none; }
+/* the level buttons: ours, not the game's, so they look like the site's own version toggle */
+.g-levels { display: flex; align-items: center; justify-content: center; gap: 14px; width: 1300px; margin: 24px auto 0; padding: 12px; border: 5px solid var(--edge); border-radius: 24px; background: var(--bar); color: var(--muted); font-size: 48px; }
+#game .g-levels button { flex: 1; height: 96px; border-radius: 16px; font-size: 52px; font-weight: 400; color: var(--note); text-shadow: none; }
+#game .g-levels button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+/* wide: the game's header at the top left, our note and level buttons beside it, and the three steps side by side below */
+#game.wide { width: 4320px; }
+#shot:has(#game.wide) { background: #000; border-radius: 8px; }
+.wide .g-fade, .wide .g-bar, .wide .g-bubble { display: none; }
+#game.stepup.wide .g-list { top: 790px; width: 4320px; height: 1290px; padding: 0 0 0 30px; display: grid; grid-template-columns: repeat(3, 1430px); align-content: start; overflow: visible; }
+.stepup.wide .g-sec, .stepup.wide .g-html { position: static; }
+.stepup.wide .g-sec:has(.n-note), .stepup.wide .g-html:has(.n-note) { display: contents; }
+.stepup.wide .n-note { position: absolute; left: 1600px; top: -560px; width: 2560px; margin: 0; padding: 30px; } #game.stepup.wide .n-note p { font-size: 76px; }
+.wide .g-levels { position: absolute; left: 1600px; top: -320px; width: 2560px; margin: 0; padding: 18px; gap: 24px; font-size: 90px; }
+#game.wide .g-levels button { height: 170px; font-size: 92px; }
+/* Regular: a blue card per kind of mission with our note under it. Wide: a 3 by 3 grid with the game's header as its first cell */
+#game.regular h1 { font-size: 82px; }
+.regular .g-sec { width: 1276px; margin: 0 0 40px 69px; }
+.m-card { position: relative; height: 400px; } .m-card img { display: block; width: 1282px; height: 400px; }
+.g-html .m-card h4 { position: absolute; top: 64px; margin: 0; font-size: 46px; line-height: 72px; font-weight: 600; color: #f3ec9c; text-shadow: 4px 4px 0 #000; } .m-card .rank { left: 520px; } .m-card .sticker { left: 200px; }
+.g-html .m-card p { position: absolute; left: 204px; top: 232px; font-size: 52px; line-height: 64px; font-weight: 600; text-shadow: 4px 4px 0 #000; white-space: nowrap; }
+.m-card span { position: absolute; left: 204px; top: 306px; font-size: 44px; line-height: 60px; color: #28ebf5; text-shadow: 3px 3px 0 #000; }
+.regular .n-note { width: 1276px; margin: 14px 0 0; padding: 18px 26px; } .regular .n-note p { font-size: 47px; line-height: 58px; white-space: normal; text-align: left; }
+.m-claim { position: absolute; left: 434px; top: 2327px; width: 574px; height: 118px; background: url(icons/mis_claim.png) 0 0 / 100% 100%; text-align: center; font-size: 66px; line-height: 112px; font-weight: 700; text-shadow: 4px 4px 0 #000; pointer-events: none; }
+.regular .g-list { padding: 84px 0 200px; }
+#game.regular.wide .g-list { top: 142px; width: 4320px; height: 2190px; padding: 0 0 0 30px; display: grid; grid-template-columns: repeat(3, 1430px); grid-auto-rows: 660px; align-content: start; overflow: visible; pointer-events: none; }   /* it covers the header, whose tabs and Back button must stay tappable */
+.regular.wide .g-sec { margin: 0 0 0 52px; } .regular.wide .g-sec:first-child { grid-column: 2; }
+.regular.wide .m-claim { left: 1873px; top: 2190px; }
 /* its popups (Change buttons and ?) */
 .g-dim { position: absolute; left: 0; top: 580px; width: 1440px; height: 1896px; background: rgba(0, 0, 0, .55); }
 .g-popup { position: absolute; left: 720px; top: 1524px; transform: translate(-50%, -50%); width: 1184px; padding: 0 42px 74px; background: linear-gradient(#2a3563, #272a50); --cut: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px); clip-path: var(--cut); }
@@ -284,3 +340,7 @@ body.slide.columns .navi .g-list { padding: 0; }
 body.slide.columns .navi .g-tabs > :nth-child(1) { margin-left: 1387px; } body.slide.columns .navi .g-tabs > :nth-child(2) { margin-left: 1337px; }
 body.slide.columns #game.ranking { width: 2910px; }
 body.slide.columns .ranking .g-list { columns: 2; padding: 0; }
+body.slide.columns #game.missions { width: 4215px; }
+body.slide.columns .missions .g-tabs > :nth-child(n) { margin-left: 1388px; }
+body.slide.columns .missions .g-list { padding: 0; }
+body.slide.columns .regular .g-sec { margin: 0 0 40px 40px; }
